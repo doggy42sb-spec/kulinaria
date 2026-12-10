@@ -1,0 +1,224 @@
+.page {
+  display: grid;
+  min-height: 100dvh;
+  align-content: center;
+  justify-items: center;
+  gap: 24px;
+  padding: 36px 18px;
+}
+
+.brand {
+  color: var(--gold-light);
+  font-family: var(--font-display), Georgia, serif;
+  font-size: 30px;
+  letter-spacing: -0.04em;
+}
+
+.brand span {
+  color: var(--ember);
+}
+
+.card {
+  width: min(100%, 460px);
+  padding: clamp(24px, 6vw, 42px);
+  border: 1px solid rgba(226, 195, 107, 0.28);
+  border-radius: 20px;
+  background:
+    radial-gradient(ellipse at 100% 0, rgba(194, 70, 31, 0.1), transparent 19rem),
+    var(--surface);
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.28);
+}
+
+.eyebrow {
+  margin-bottom: 12px;
+  color: var(--gold);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.card h1 {
+  margin-bottom: 10px;
+  font-family: var(--font-display), Georgia, serif;
+  font-size: clamp(34px, 8vw, 42px);
+  font-weight: 400;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
+}
+
+.description {
+  margin-bottom: 26px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.googleButton,
+.primaryButton {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition:
+    background 160ms ease,
+    border-color 160ms ease,
+    transform 160ms ease;
+}
+
+.googleButton {
+  background: transparent;
+  color: var(--foreground);
+}
+
+.googleButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  background: rgba(226, 195, 107, 0.08);
+}
+
+.googleMark {
+  color: var(--gold-light);
+  font-family: Arial, sans-serif;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.primaryButton {
+  background: var(--gold);
+  color: var(--surface-deep);
+}
+
+.primaryButton:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--gold-light);
+  background: var(--gold-light);
+}
+
+.googleButton:disabled,
+.primaryButton:disabled {
+  cursor: wait;
+  opacity: 0.65;
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 22px 0;
+  color: #938b7c;
+  font-size: 10px;
+}
+
+.divider::before,
+.divider::after {
+  height: 1px;
+  flex: 1;
+  background: var(--line);
+  content: "";
+}
+
+.form {
+  display: grid;
+  gap: 16px;
+}
+
+.field {
+  display: grid;
+  gap: 8px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  outline: none;
+  background: rgba(8, 7, 6, 0.52);
+  color: var(--foreground);
+  font: inherit;
+  font-size: 13px;
+}
+
+.field input:focus {
+  border-color: var(--gold-dark);
+  box-shadow: 0 0 0 3px rgba(226, 195, 107, 0.1);
+}
+
+.field input::placeholder {
+  color: #777064;
+}
+
+.error,
+.message {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.error {
+  color: #ff9a79;
+}
+
+.message {
+  color: var(--gold-light);
+}
+
+.textButton {
+  justify-self: center;
+  padding: 3px;
+  border: 0;
+  background: none;
+  color: var(--gold-light);
+  cursor: pointer;
+  font: inherit;
+  font-size: 11px;
+  text-align: center;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.textButton:hover {
+  color: var(--gold);
+}
+
+.modeLinks {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding-top: 2px;
+}
+
+.footer {
+  max-width: 430px;
+  margin: 0;
+  color: #938b7c;
+  font-size: 10px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+@media (max-width: 420px) {
+  .page {
+    align-content: start;
+    padding-top: max(28px, env(safe-area-inset-top));
+  }
+
+  .modeLinks {
+    flex-direction: column;
+  }
+}
