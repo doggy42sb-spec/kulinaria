@@ -1,6 +1,8 @@
 import Image from "next/image";
 import HeroCarousel from "./hero-carousel";
 import NutritionProgramsSlider from "./nutrition-programs-slider";
+import VideoPreview from "./video-preview";
+import WelcomeIntro from "./welcome-intro";
 
 const meals = [
   { name: "Salmón con costra de almendra", detail: "Alta cocina · 2 tiempos" },
@@ -44,23 +46,20 @@ export default function Home() {
         Saltar al contenido
       </a>
 
+      <WelcomeIntro />
+
       <header className="site-header">
         <div className="site-header__inner">
           <a className="brand" href="#inicio" aria-label="Kulinaria, Arte del fuego, inicio">
-            <span className="brand__symbol" aria-hidden="true">
-              <Image
-                className="brand__symbol-image"
-                src="https://kulinariamx.com/cdn/shop/t/10/assets/logo-fuego.webp"
-                alt=""
-                width={220}
-                height={72}
-                priority
-              />
-            </span>
-            <span className="brand__wordmark" aria-hidden="true">
-              <span>Kulinaria</span>
-              <small>Arte del fuego</small>
-            </span>
+            <Image
+              className="brand__logo"
+              src="/logo.PNG"
+              alt=""
+              width={1997}
+              height={787}
+              sizes="(max-width: 900px) 150px, 190px"
+              priority
+            />
           </a>
 
           <nav className="site-nav" aria-label="Navegación principal">
@@ -74,11 +73,6 @@ export default function Home() {
               </a>
             ))}
           </nav>
-
-          <a className="button button--small" href="/login">
-            Empezar ahora
-            <span aria-hidden="true">→</span>
-          </a>
 
           <details className="mobile-menu">
             <summary className="mobile-menu__toggle">
@@ -99,17 +93,23 @@ export default function Home() {
                   {item.label}
                 </a>
               ))}
-              <a className="button button--small" href="/login">
-                Empezar ahora
-                <span aria-hidden="true">→</span>
-              </a>
             </nav>
           </details>
         </div>
       </header>
 
       <main id="main">
+        <aside className="start-strip" aria-label="Empieza con Kulinaria">
+          <div className="start-strip__inner">
+            <a className="start-strip__copy" href="/login">
+              Empieza a disfrutar
+            </a>
+          </div>
+        </aside>
+
         <HeroCarousel />
+
+        <VideoPreview />
 
         <NutritionProgramsSlider />
 

@@ -24,9 +24,10 @@ La tipografía serif de marca puede usarse en títulos y momentos editoriales. P
 
 ## Hero carrusel
 
-- Usar una fotografía de comida a sangre completa con overlay oscuro, titular serif centrado en blanco y CTA naranja; mantener el header claro y legible sobre la imagen.
+- Abrir con una composición editorial: copy alineado a la izquierda, collage de comida y cocina a la derecha, fondo salvia y texto tinta. En móvil, apilar copy y collage.
 - Para slides con fotografía vertical de chef, usar una composición dividida en escritorio y apilar la imagen sobre el copy en móvil.
 - Para nutrición, aprovechar el espacio negativo de la foto horizontal para ubicar el copy a la izquierda y al profesional a la derecha.
+- Usar naranja fuego `#F84800` como único color de acción para CTA y estados activos; usar su variante luminosa `#F85800` para hover y foco. No usar oro en la nueva UI.
 - Mantener cada slide como contenido independiente para poder incorporar copy e imágenes aprobados sin rehacer el layout.
 - Mostrar flechas y un indicador para cambiar de slide; avanzar automáticamente cada 7 segundos cuando haya más de uno.
 - Pausar el avance al pasar el cursor, enfocar el carrusel o dejar la pestaña; respetar `prefers-reduced-motion` y no mostrar controles inactivos si solo hay un slide.

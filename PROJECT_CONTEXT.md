@@ -603,10 +603,10 @@ Recomendación de uso:
 - usar el logo original, sin redibujarlo, recolorearlo arbitrariamente ni separar sus partes;
 - elegir la variante con contraste suficiente para el fondo;
 - reservar la versión oro para fondos oscuros o usos premium donde conserve legibilidad;
-- no usar una captura del logo: incorporar el archivo fuente aprobado en `public/` cuando el equipo confirme derechos y calidad del asset;
+- no usar una captura del logo: en Next, usar el asset fuente entregado en `public/logo.PNG`, conservar su proporción y transparencia, y no separar símbolo y lettering;
 - mantener espacio libre alrededor y evitar efectos, sombras o gradientes que no formen parte del archivo.
 
-El nombre de archivo identifica las variantes, pero hay que revisar los assets a tamaño real antes de fijar cuál será el logo principal de Next.js.
+Las variantes de Shopify anteriores son referencias históricas; `public/logo.PNG` es el lockup usado actualmente en los encabezados de la página pública y “Mi semana”.
 
 ### 16.2 Paleta encontrada en el tema
 
@@ -684,13 +684,15 @@ Estos valores documentan la paleta Fuego encontrada en el tema Shopify y no son 
 
 ### 16.6 Nueva dirección visual a partir de las referencias compartidas
 
-Las dos imágenes aportadas muestran mockups de interfaz y marca, no una guía oficial ni archivos de color fuente. Se agruparon colores de píxeles de las capturas; el naranja aparece con mayor frecuencia cerca de `#F84800`, con variaciones como `#F84000` y `#F85000`. Los HEX siguientes son aproximaciones afectadas por antialiasing y composición, no valores de un manual oficial. El naranja y los fondos claros ya se aplicaron inicialmente al header, al hero y al carrusel de programas; el resto de la plataforma conserva estilos anteriores hasta validar la dirección.
+Las imágenes aportadas muestran mockups de interfaz y marca, no una guía oficial ni archivos de color fuente. Se agruparon colores de píxeles de las capturas; el naranja aparece con mayor frecuencia cerca de `#F84800`, con variaciones como `#F84000` y `#F85000`. Los HEX siguientes son aproximaciones afectadas por antialiasing y composición, no valores de un manual oficial. La dirección visual aprobada para el hero suma superficies salvia y hueso al naranja existente. El acento naranja ya se aplica en el header, login y “Mi semana”; las superficies existentes de esas pantallas requieren una revisión visual aparte.
 
 | Rol | Color propuesto | Uso |
 |---|---|---|
-| Naranja fuego | `#F84800` | Acento de marca, CTA, selección activa, énfasis tipográfico y líneas gráficas. |
-| Naranja luminoso | `#F85800` | Variación observada en bordes y degradados; usar junto al naranja principal, no como otra acción. |
-| Carbón | `#080808` | Hero fotográfico, overlays y bloques editoriales; mantener el header claro como en la referencia. |
+| Salvia suave | `#C9D9C9` | Superficie editorial para el hero y contenido de nutrición. |
+| Hueso | `#F5F2E8` | Tarjetas claras y superficies informativas dentro de composiciones editoriales. |
+| Naranja fuego | `#F84800` | CTA del contenido, selección activa y énfasis puntual. |
+| Naranja luminoso | `#F85800` | Variante para hover, foco y pequeños resaltados. |
+| Carbón | `#080808` | Slides fotográficos, overlays y bloques editoriales oscuros; mantener el header claro. |
 | Superficie oscura | `#181818` | Tarjetas de platillo, overlays y contenido sobre fotografía. |
 | Blanco cálido | `#F8F8F8` | Fondo principal de la experiencia de selección. |
 | Blanco | `#FFFFFF` | Tarjetas, controles y superficies elevadas en la experiencia clara. |
@@ -700,8 +702,8 @@ Las dos imágenes aportadas muestran mockups de interfaz y marca, no una guía o
 #### Aplicación de la paleta
 
 - **Producto / “Mi semana”:** usar lienzo blanco cálido, texto tinta y CTAs naranjas; reservar tarjetas oscuras para platillos y contenido fotográfico. La primera referencia combina una interfaz clara con controles y tarjetas de comida oscuras.
-- **Marketing / marca:** usar carbón en el hero y bloques editoriales, con fotografía monocromática, acentos diagonales naranjas y secciones claras intercaladas. No convertir toda la experiencia en una pantalla negra.
-- **Jerarquía:** el naranja es el único acento cromático dominante. El oro existente pertenece al tema Shopify observado y debe retirarse del nuevo sistema si el equipo aprueba esta dirección; no mezclar oro y naranja como dos acentos primarios.
+- **Marketing / marca:** alternar hero editorial salvia/hueso con slides fotográficos carbón; usar fotografía real de platillos y preparación. No convertir toda la experiencia en una pantalla negra.
+- **Jerarquía:** el naranja es el único acento cromático de la nueva UI para CTA, estados activos y detalles; el oro queda fuera de esta paleta. Salvia y hueso son superficies, no acentos.
 - **Tipografía:** conservar una sans serif legible y de peso alto para navegación, controles y titulares de producto; el logotipo puede mantener su tratamiento serif. No redibujar el logo desde estos mockups.
 - **Formas y recursos:** botones redondeados, bordes discretos, diagonales naranjas y degradados solo en momentos de marca o CTA. Mantener el recurso de fuego fuera de cada tarjeta para evitar ruido.
 - **Contenido:** tomar de la segunda imagen únicamente el lenguaje visual. Sus textos en inglés y su énfasis en gimnasio/rendimiento no son requisitos funcionales del producto de comidas.

@@ -5,12 +5,17 @@ import { type KeyboardEvent, useEffect, useState } from "react";
 
 type HeroSlide = {
   id: string;
-  layout: "full" | "split" | "expert";
+  layout: "full" | "split" | "expert" | "editorial";
   eyebrow?: string;
   titleLineOne: string;
   titleLineTwo: string;
   description: string;
   details?: string;
+  gallery?: {
+    id: string;
+    src: string;
+    alt: string;
+  }[];
   action: {
     label: string;
     href: string;
@@ -24,9 +29,10 @@ type HeroSlide = {
 const slides: HeroSlide[] = [
   {
     id: "cero-estres",
-    layout: "full",
-    titleLineOne: "Cero compras. Cero",
-    titleLineTwo: "cocina. Cero estrés.",
+    layout: "editorial",
+    eyebrow: "Alta cocina a tu medida",
+    titleLineOne: "Cero compras.",
+    titleLineTwo: "Cero cocina. Cero estrés.",
     description:
       "Elige tu ciclo de 4 semanas y recibe tus platillos frescos directamente en casa.",
     action: {
@@ -37,6 +43,23 @@ const slides: HeroSlide[] = [
       src: "https://kulinariamx.com/cdn/shop/t/10/assets/photo-dish-6.webp",
       alt: "Bowl de quinoa, garbanzos, vegetales y aderezo",
     },
+    gallery: [
+      {
+        id: "chef",
+        src: "/male-chef-kitchen-cooking.jpg",
+        alt: "Chef emplatando cuidadosamente un platillo",
+      },
+      {
+        id: "nutrition",
+        src: "/young-smiling-lady-doctor.jpg",
+        alt: "Profesional de nutrición sosteniendo una manzana",
+      },
+      {
+        id: "dish",
+        src: "https://kulinariamx.com/cdn/shop/t/10/assets/photo-dish-0.webp",
+        alt: "Pollo a las hierbas con puré rústico",
+      },
+    ],
   },
   {
     id: "cenas-privadas",
@@ -88,6 +111,8 @@ export default function HeroCarousel() {
       ? " hero--carousel--split"
       : activeSlide.layout === "expert"
         ? " hero--carousel--expert"
+        : activeSlide.layout === "editorial"
+          ? " hero--carousel--editorial"
         : "";
   const isPaused = isHovered || isFocused || !isPageVisible;
 
@@ -161,17 +186,50 @@ export default function HeroCarousel() {
       onFocus={() => setIsFocused(true)}
       onBlur={() => setIsFocused(false)}
     >
-      <div className="hero-carousel__background">
-        <Image
-          src={activeSlide.image.src}
-          alt={activeSlide.image.alt}
-          fill
-          priority={activeIndex === 0}
-          sizes={activeSlide.layout === "split" ? "(max-width: 700px) 100vw, 42vw" : "100vw"}
-          className="hero-carousel__image"
-        />
-      </div>
-      <div className="hero-carousel__overlay" aria-hidden="true" />
+      {activeSlide.layout === "editorial" ? (
+        <div className="hero-carousel__collage" aria-label="Comida, cocina y nutrición">
+          <div className="hero-carousel__tile hero-carousel__tile--meal">
+            <Image
+              src={activeSlide.image.src}
+              alt={activeSlide.image.alt}
+              fill
+              priority={activeIndex === 0}
+              sizes="(max-width: 700px) 50vw, 25vw"
+            />
+          </div>
+          {activeSlide.gallery?.map((image) => (
+            <div
+              className={`hero-carousel__tile hero-carousel__tile--${image.id}`}
+              key={image.id}
+            >
+              <Image
+                src={image.src}
+                alt={image.alt}
+                fill
+                sizes="(max-width: 700px) 50vw, 25vw"
+              />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <>
+          <div className="hero-carousel__background">
+            <Image
+              src={activeSlide.image.src}
+              alt={activeSlide.image.alt}
+              fill
+              priority={activeIndex === 0}
+              sizes={
+                activeSlide.layout === "split"
+                  ? "(max-width: 700px) 100vw, 42vw"
+                  : "100vw"
+              }
+              className="hero-carousel__image"
+            />
+          </div>
+          <div className="hero-carousel__overlay" aria-hidden="true" />
+        </>
+      )}
 
       <div
         aria-live={isPaused || prefersReducedMotion ? "polite" : "off"}
@@ -190,7 +248,7 @@ export default function HeroCarousel() {
         {activeSlide.details && (
           <p className="hero-carousel__details">{activeSlide.details}</p>
         )}
-        <a className="button hero-carousel__cta" href={activeSlide.action.href}>
+        <a href={activeSlide.action.href}>
           {activeSlide.action.label}
         </a>
       </div>

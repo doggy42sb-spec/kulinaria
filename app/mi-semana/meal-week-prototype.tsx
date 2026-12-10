@@ -153,10 +153,10 @@ export default function MealWeekPrototype({ email }: { email: string }) {
         <Link aria-label="Kulinaria, inicio" className={styles.brand} href="/">
           <Image
             alt="Kulinaria"
-            height={72}
+            height={787}
             priority
-            src="https://kulinariamx.com/cdn/shop/t/10/assets/logo-fuego.webp"
-            width={220}
+            src="/logo.PNG"
+            width={1997}
           />
         </Link>
         <span className={styles.prototypeLabel}>Prototipo</span>

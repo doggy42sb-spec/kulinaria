@@ -8,7 +8,7 @@
 }
 
 .brand {
-  color: var(--gold-light);
+  color: var(--brand-orange-light);
   font-family: var(--font-display), Georgia, serif;
   font-size: 30px;
   letter-spacing: -0.04em;
@@ -21,7 +21,7 @@
 .card {
   width: min(100%, 460px);
   padding: clamp(24px, 6vw, 42px);
-  border: 1px solid rgba(226, 195, 107, 0.28);
+  border: 1px solid rgba(248, 72, 0, 0.28);
   border-radius: 20px;
   background:
     radial-gradient(ellipse at 100% 0, rgba(194, 70, 31, 0.1), transparent 19rem),
@@ -31,7 +31,7 @@
 
 .eyebrow {
   margin-bottom: 12px;
-  color: var(--gold);
+  color: var(--brand-orange);
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.2em;
@@ -62,7 +62,7 @@
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 1px solid var(--gold);
+  border: 1px solid var(--brand-orange);
   border-radius: 999px;
   cursor: pointer;
   font: inherit;
@@ -83,25 +83,25 @@
 
 .googleButton:hover:not(:disabled) {
   transform: translateY(-1px);
-  background: rgba(226, 195, 107, 0.08);
+  background: rgba(248, 72, 0, 0.08);
 }
 
 .googleMark {
-  color: var(--gold-light);
+  color: var(--brand-orange-light);
   font-family: Arial, sans-serif;
   font-size: 18px;
   font-weight: 700;
 }
 
 .primaryButton {
-  background: var(--gold);
+  background: var(--brand-orange);
   color: var(--surface-deep);
 }
 
 .primaryButton:hover:not(:disabled) {
   transform: translateY(-1px);
-  border-color: var(--gold-light);
-  background: var(--gold-light);
+  border-color: var(--brand-orange-light);
+  background: var(--brand-orange-light);
 }
 
 .googleButton:disabled,
@@ -154,8 +154,8 @@
 }
 
 .field input:focus {
-  border-color: var(--gold-dark);
-  box-shadow: 0 0 0 3px rgba(226, 195, 107, 0.1);
+  border-color: var(--brand-orange-dark);
+  box-shadow: 0 0 0 3px rgba(248, 72, 0, 0.1);
 }
 
 .field input::placeholder {
@@ -174,7 +174,7 @@
 }
 
 .message {
-  color: var(--gold-light);
+  color: var(--brand-orange-light);
 }
 
 .textButton {
@@ -182,7 +182,7 @@
   padding: 3px;
   border: 0;
   background: none;
-  color: var(--gold-light);
+  color: var(--brand-orange-light);
   cursor: pointer;
   font: inherit;
   font-size: 11px;
@@ -192,7 +192,7 @@
 }
 
 .textButton:hover {
-  color: var(--gold);
+  color: var(--brand-orange);
 }
 
 .modeLinks {
