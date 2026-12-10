@@ -12,10 +12,10 @@ export function getSupabaseConfig() {
 }
 
 export function getSiteOrigin() {
-  const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
+  const siteUrl = process.env.SITE_URL;
 
   if (!siteUrl) {
-    throw new Error("Set NEXT_PUBLIC_SITE_URL in .env.");
+    throw new Error("Set SITE_URL in .env.");
   }
 
   let url: URL;
@@ -23,13 +23,13 @@ export function getSiteOrigin() {
   try {
     url = new URL(siteUrl);
   } catch (error) {
-    throw new Error("NEXT_PUBLIC_SITE_URL must be a valid URL.", {
+    throw new Error("SITE_URL must be a valid URL.", {
       cause: error,
     });
   }
 
   if (url.protocol !== "https:" && url.hostname !== "localhost") {
-    throw new Error("NEXT_PUBLIC_SITE_URL must use HTTPS outside localhost.");
+    throw new Error("SITE_URL must use HTTPS outside localhost.");
   }
 
   return url.origin;
