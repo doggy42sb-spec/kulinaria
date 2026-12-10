@@ -630,7 +630,7 @@ Los siguientes valores están definidos directamente como variables CSS en el te
 
 La hoja define también una escala de oro (`#F6EBC3`, `#EDDB9B`, `#E2C36B`, `#D0A648`, `#BC8F2F`, `#97701F`, `#6B4F15`), tintas (`#050505` a `#9A9AA0`) y tonos madera (`#1A0F09` a `#82583A`).
 
-**Dirección recomendada:** tomar Fuego oscuro como identidad principal y mantener Llama claro como posible modo alternativo, no mezclar ambos modos en una misma interfaz sin intención. El oro debe llevar el peso de la marca premium; el tono ember aporta calor y energía para CTAs puntuales. Verificar contraste accesible antes de fijar texto pequeño sobre oro, crema u oliva.
+**Contexto:** esta tabla registra los colores encontrados en el tema Shopify y no necesariamente representa la nueva dirección visual de la plataforma. Las referencias compartidas después proponen naranja fuego como acento principal, con una experiencia de producto clara y una presentación editorial oscura; ver la propuesta de la sección 16.6.
 
 ### 16.3 Tipografía
 
@@ -680,4 +680,30 @@ Propuesta semántica para cuando se implemente el tema en Next.js; los valores s
 }
 ```
 
-Estos tokens expresan la dirección gráfica extraída; no se han aplicado al código de la aplicación todavía. El sitio local sigue siendo la plantilla base de Next.js y debe adaptar estos valores a sus convenciones actuales de CSS/Tailwind.
+Estos valores documentan la paleta Fuego encontrada en el tema Shopify y no son la propuesta vigente de color. La nueva dirección y sus tokens están en la sección 16.6.
+
+### 16.6 Nueva dirección visual a partir de las referencias compartidas
+
+Las dos imágenes aportadas muestran mockups de interfaz y marca, no una guía oficial ni archivos de color fuente. Se agruparon colores de píxeles de las capturas; el naranja aparece con mayor frecuencia cerca de `#F84800`, con variaciones como `#F84000` y `#F85000`. Los HEX siguientes son aproximaciones afectadas por antialiasing y composición, no valores de un manual oficial. El naranja y los fondos claros ya se aplicaron inicialmente al header, al hero y al carrusel de programas; el resto de la plataforma conserva estilos anteriores hasta validar la dirección.
+
+| Rol | Color propuesto | Uso |
+|---|---|---|
+| Naranja fuego | `#F84800` | Acento de marca, CTA, selección activa, énfasis tipográfico y líneas gráficas. |
+| Naranja luminoso | `#F85800` | Variación observada en bordes y degradados; usar junto al naranja principal, no como otra acción. |
+| Carbón | `#080808` | Hero fotográfico, overlays y bloques editoriales; mantener el header claro como en la referencia. |
+| Superficie oscura | `#181818` | Tarjetas de platillo, overlays y contenido sobre fotografía. |
+| Blanco cálido | `#F8F8F8` | Fondo principal de la experiencia de selección. |
+| Blanco | `#FFFFFF` | Tarjetas, controles y superficies elevadas en la experiencia clara. |
+| Tinta | `#101010` | Texto principal sobre fondos claros y texto de CTA naranja. |
+| Gris medio | `#77736F` | Texto secundario, metadatos y bordes, validando contraste según tamaño. |
+
+#### Aplicación de la paleta
+
+- **Producto / “Mi semana”:** usar lienzo blanco cálido, texto tinta y CTAs naranjas; reservar tarjetas oscuras para platillos y contenido fotográfico. La primera referencia combina una interfaz clara con controles y tarjetas de comida oscuras.
+- **Marketing / marca:** usar carbón en el hero y bloques editoriales, con fotografía monocromática, acentos diagonales naranjas y secciones claras intercaladas. No convertir toda la experiencia en una pantalla negra.
+- **Jerarquía:** el naranja es el único acento cromático dominante. El oro existente pertenece al tema Shopify observado y debe retirarse del nuevo sistema si el equipo aprueba esta dirección; no mezclar oro y naranja como dos acentos primarios.
+- **Tipografía:** conservar una sans serif legible y de peso alto para navegación, controles y titulares de producto; el logotipo puede mantener su tratamiento serif. No redibujar el logo desde estos mockups.
+- **Formas y recursos:** botones redondeados, bordes discretos, diagonales naranjas y degradados solo en momentos de marca o CTA. Mantener el recurso de fuego fuera de cada tarjeta para evitar ruido.
+- **Contenido:** tomar de la segunda imagen únicamente el lenguaje visual. Sus textos en inglés y su énfasis en gimnasio/rendimiento no son requisitos funcionales del producto de comidas.
+
+Para CTAs naranjas, preferir texto oscuro como en las referencias. Si se requiere texto blanco, comprobar contraste y oscurecer el naranja cuando sea necesario. La paleta debe validarse con los assets oficiales y criterios de accesibilidad antes de reemplazar los tokens existentes.

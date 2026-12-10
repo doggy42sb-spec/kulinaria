@@ -6,13 +6,36 @@
 
 Diseñar una experiencia de producto móvil con la identidad de Kulinaria, no una landing encogida ni una imitación literal de una app nativa.
 
-- **Cálida y premium:** carbón, crema y oro de la línea Fuego.
+- **Cálida y premium:** naranja fuego, carbón y blanco cálido; el naranja concentra la energía de marca.
+- **Superficies con intención:** el flujo de selección usa un lienzo claro, mientras las tarjetas de platillos pueden ser oscuras; los heroes editoriales sí pueden partir de carbón.
 - **Orientada a tareas:** el cliente debe poder saber qué falta para terminar su semana sin buscar en varias secciones.
 - **Fotografía primero:** la comida es el elemento principal de descubrimiento.
 - **Operación transparente:** cortes, precio y compatibilidad se muestran antes de confirmar.
 - **Mobile-first real:** controles cómodos al tacto, jerarquía vertical y acciones persistentes solo cuando ayudan.
 
 La tipografía serif de marca puede usarse en títulos y momentos editoriales. Para controles, navegación, etiquetas, precios y estados, priorizar Montserrat y una jerarquía breve y legible.
+
+## Header del sitio público
+
+- En escritorio, colocar el logotipo a la izquierda, navegación centrada y una acción naranja a la derecha, integrado sobre el fondo claro del hero.
+- Marcar la página o sección activa con una línea naranja fina, sin convertir toda la navegación en botones.
+- En móvil y tablet, cambiar los enlaces por un menú hamburguesa accesible y mantener la acción principal dentro del panel.
+- Usar texto oscuro y verificar que el logotipo conserve contraste sobre el fondo claro.
+
+## Hero carrusel
+
+- Usar una fotografía de comida a sangre completa con overlay oscuro, titular serif centrado en blanco y CTA naranja; mantener el header claro y legible sobre la imagen.
+- Para slides con fotografía vertical de chef, usar una composición dividida en escritorio y apilar la imagen sobre el copy en móvil.
+- Para nutrición, aprovechar el espacio negativo de la foto horizontal para ubicar el copy a la izquierda y al profesional a la derecha.
+- Mantener cada slide como contenido independiente para poder incorporar copy e imágenes aprobados sin rehacer el layout.
+- Mostrar flechas y un indicador para cambiar de slide; avanzar automáticamente cada 7 segundos cuando haya más de uno.
+- Pausar el avance al pasar el cursor, enfocar el carrusel o dejar la pestaña; respetar `prefers-reduced-motion` y no mostrar controles inactivos si solo hay un slide.
+
+## Carrusel de programas
+
+- En escritorio, mostrar varias tarjetas oscuras en una fila con controles circulares de anterior/siguiente.
+- En pantallas táctiles, conservar el desplazamiento horizontal y el ajuste por tarjeta; los controles también deben funcionar con teclado.
+- Mantener íconos lineales naranjas, títulos cortos en mayúsculas y descripciones legibles. Las tarjetas informativas no deben aparentar ser enlaces si aún no tienen un destino.
 
 ## Componentes priorizados
 
@@ -105,17 +128,18 @@ No usar precio “desde” como única referencia en el momento de pago. Resolve
 
 ## Tokens iniciales de interfaz
 
-Parten de la línea gráfica ya observada; deben probarse en contraste y con el prototipo real antes de fijarlos:
+Propuesta visual derivada de los mockups compartidos; los HEX son aproximados y deben validarse con los assets oficiales y el prototipo antes de fijarlos. La paleta anterior de oro documentada en el [contexto del proyecto](./PROJECT_CONTEXT.md) corresponde al tema Shopify observado.
 
 | Token | Valor inicial | Uso |
 |---|---|---|
-| Fondo de producto | `#0D0C0A` | Canvas principal oscuro. |
-| Superficie primaria | `#16130F` | Tarjetas y paneles. |
-| Superficie elevada | `#211B14` (propuesta) | Barra inferior, resúmenes y controles sobre el canvas. |
-| Texto principal | `#F3EBD9` | Titulares y contenido. |
-| Texto secundario | `#BDB29A` | Ayuda y metadatos; verificar contraste para tamaños pequeños. |
-| Acción principal | `#E2C36B` | CTA principal; usar texto oscuro para contraste. |
-| Borde | `rgba(243, 235, 217, 0.16)` | Separación discreta. |
+| Fondo de producto | `#F8F8F8` | Canvas principal de selección. |
+| Superficie primaria | `#FFFFFF` | Tarjetas de contenido y controles. |
+| Superficie de platillo | `#181818` | Tarjetas oscuras con fotografía de comida. |
+| Fondo editorial | `#080808` | Hero y bloques de marca, no toda la aplicación. |
+| Texto principal | `#101010` | Titulares y contenido sobre fondos claros. |
+| Texto secundario | `#77736F` | Ayuda y metadatos; verificar contraste para tamaños pequeños. |
+| Acción principal | `#F84800` | CTA y selección activa; preferir texto oscuro encima. |
+| Borde | `rgba(25, 24, 23, 0.16)` | Separación discreta sobre fondos claros. |
 | Radio de control | `12–16 px` (propuesta) | Campos y botones; evitar hacer cada superficie una píldora. |
 | Radio de tarjeta | `16–20 px` (propuesta) | Tarjetas de producto e información. |
 | Área interactiva | `48 × 48 CSS px` recomendada | Botones, iconos, filtros y elementos de navegación táctiles. |

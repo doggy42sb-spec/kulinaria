@@ -1,4 +1,6 @@
 import Image from "next/image";
+import HeroCarousel from "./hero-carousel";
+import NutritionProgramsSlider from "./nutrition-programs-slider";
 
 const meals = [
   { name: "Salmón con costra de almendra", detail: "Alta cocina · 2 tiempos" },
@@ -27,6 +29,14 @@ const platformFeatures = [
   },
 ];
 
+const navigationItems = [
+  { label: "Inicio", href: "#inicio" },
+  { label: "La plataforma", href: "#plataforma" },
+  { label: "Cómo funciona", href: "#como-funciona" },
+  { label: "Programas", href: "#programas" },
+  { label: "Contacto", href: "#contacto" },
+];
+
 export default function Home() {
   return (
     <>
@@ -36,131 +46,72 @@ export default function Home() {
 
       <header className="site-header">
         <div className="site-header__inner">
-          <a className="brand" href="#inicio" aria-label="Kulinaria, inicio">
-            <Image
-              src="https://kulinariamx.com/cdn/shop/t/10/assets/logo-fuego.webp"
-              alt="Kulinaria"
-              width={220}
-              height={72}
-              priority
-            />
+          <a className="brand" href="#inicio" aria-label="Kulinaria, Arte del fuego, inicio">
+            <span className="brand__symbol" aria-hidden="true">
+              <Image
+                className="brand__symbol-image"
+                src="https://kulinariamx.com/cdn/shop/t/10/assets/logo-fuego.webp"
+                alt=""
+                width={220}
+                height={72}
+                priority
+              />
+            </span>
+            <span className="brand__wordmark" aria-hidden="true">
+              <span>Kulinaria</span>
+              <small>Arte del fuego</small>
+            </span>
           </a>
 
           <nav className="site-nav" aria-label="Navegación principal">
-            <a href="#plataforma">La plataforma</a>
-            <a href="#como-funciona">Cómo funciona</a>
-            <a href="#contacto">Contacto</a>
+            {navigationItems.map((item) => (
+              <a
+                aria-current={item.href === "#inicio" ? "page" : undefined}
+                href={item.href}
+                key={item.href}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
 
           <a className="button button--small" href="/login">
-            Iniciar sesión
-            <span aria-hidden="true">↗</span>
+            Empezar ahora
+            <span aria-hidden="true">→</span>
           </a>
+
+          <details className="mobile-menu">
+            <summary className="mobile-menu__toggle">
+              <span className="visuallyHidden">Abrir menú de navegación</span>
+              <span className="mobile-menu__icon" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+            </summary>
+            <nav className="mobile-menu__panel" aria-label="Navegación principal">
+              {navigationItems.map((item) => (
+                <a
+                  aria-current={item.href === "#inicio" ? "page" : undefined}
+                  href={item.href}
+                  key={item.href}
+                >
+                  {item.label}
+                </a>
+              ))}
+              <a className="button button--small" href="/login">
+                Empezar ahora
+                <span aria-hidden="true">→</span>
+              </a>
+            </nav>
+          </details>
         </div>
       </header>
 
       <main id="main">
-        <section className="hero section-shell" id="inicio">
-          <div className="hero__copy">
-            <p className="eyebrow">
-              <span className="eyebrow__line" aria-hidden="true" />
-              Alta cocina, en modo plataforma
-            </p>
-            <h1>
-              Comer bien.
-              <br />
-              <span>Sin complicarte.</span>
-            </h1>
-            <p className="hero__description">
-              Una experiencia para organizar tu alimentación semana a semana:
-              define tus preferencias, elige tus platillos y recibe alta cocina
-              donde estés.
-            </p>
-            <div className="hero__actions">
-              <a className="button" href="#como-funciona">
-                Explorar la experiencia
-                <span aria-hidden="true">↗</span>
-              </a>
-              <a className="text-link" href="#plataforma">
-                Conocer la plataforma
-                <span aria-hidden="true">↓</span>
-              </a>
-            </div>
-            <div className="hero__note">
-              <span className="status-dot" aria-hidden="true" />
-              Diseñado para tu estilo de vida, no al revés.
-            </div>
-          </div>
+        <HeroCarousel />
 
-          <div className="hero-visual">
-            <div className="hero-visual__image">
-              <Image
-                src="https://kulinariamx.com/cdn/shop/t/10/assets/photo-hs-welcome.webp"
-                alt="Platillo de alta cocina servido en un plato"
-                fill
-                priority
-                sizes="(max-width: 800px) 100vw, 48vw"
-                className="hero-visual__photo"
-              />
-              <div className="hero-visual__shade" />
-              <span className="image-caption">
-                Alta cocina · preparada para ti
-              </span>
-            </div>
-
-            <div className="week-card">
-              <div className="week-card__top">
-                <div>
-                  <p className="card-kicker">Tu experiencia</p>
-                  <h2>Una semana a tu medida</h2>
-                </div>
-                <span className="week-card__mark" aria-hidden="true">
-                  K
-                </span>
-              </div>
-
-              <div className="week-card__plan">
-                <span>Plan de 4 semanas</span>
-                <span className="plan-tag">20 comidas</span>
-              </div>
-
-              <div className="week-progress" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
-
-              <div className="week-card__footer">
-                <span>5 comidas · lunes a viernes</span>
-                <span>2 tiempos</span>
-              </div>
-              <p className="week-card__cutoff">
-                Elige tu menú antes del sábado · 10:00 AM
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="signal-strip" aria-label="Detalles del plan">
-          <div className="signal-strip__inner">
-            <p>
-              <strong>4 semanas</strong>
-              <span>un ciclo organizado</span>
-            </p>
-            <span className="signal-strip__divider" aria-hidden="true" />
-            <p>
-              <strong>5 comidas</strong>
-              <span>de lunes a viernes</span>
-            </p>
-            <span className="signal-strip__divider" aria-hidden="true" />
-            <p>
-              <strong>A tu medida</strong>
-              <span>preferencias y alergias visibles</span>
-            </p>
-          </div>
-        </section>
+        <NutritionProgramsSlider />
 
         <section className="platform-section section-shell" id="plataforma">
           <div className="section-heading" id="como-funciona">
