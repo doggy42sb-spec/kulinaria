@@ -2,145 +2,342 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { signOutAction } from "../login/actions";
 import styles from "./meal-week.module.css";
 
-const categories = ["Todos", "Selecto", "Exclusivo", "Signature", "Reserve"];
+type DietId = "al-fuego" | "keto" | "gluten-free" | "vegetariano";
+type TierId = "Selecto" | "Exclusivo" | "Signature" | "Reserve";
 
-const meals = [
+type Dish = {
+  id: string;
+  name: string;
+  grams: number;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fats: number;
+  diet: DietId;
+  tier: TierId;
+  tierExtra: number;
+  image: string;
+  ingredients: string[];
+  allergens: string;
+};
+
+type DayPlan = {
+  id: string;
+  day: string;
+  short: string;
+  unlocked: boolean;
+  dishId: string;
+  quantity: number;
+  side: string | null;
+};
+
+const dietGroups: { id: DietId; label: string; shortLabel: string; badge: string }[] = [
+  { id: "al-fuego", label: "Al Fuego Diet", shortLabel: "Al Fuego", badge: "Al Fuego" },
+  { id: "keto", label: "Keto", shortLabel: "Keto", badge: "Keto" },
+  { id: "gluten-free", label: "Gluten-Free", shortLabel: "Gluten-Free", badge: "Gluten-Free" },
+  { id: "vegetariano", label: "Vegetariano", shortLabel: "Vegetariano", badge: "Vegetariano" },
+];
+
+const tierFilters: { id: "Todos" | TierId; label: string }[] = [
+  { id: "Selecto", label: "Selecto 6" },
+  { id: "Exclusivo", label: "Exclusivo (+$60)" },
+  { id: "Signature", label: "Signature (+$120)" },
+  { id: "Reserve", label: "Reserve (+$180)" },
+];
+
+const sideOptions = [
+  "Puré rústico de papa",
+  "Arroz al cilantro",
+  "Vegetales al grill",
+  "Quinoa con hierbas",
+];
+
+const dishes: Dish[] = [
   {
-    id: "pollo-hierbas",
-    name: "Pollo a las hierbas con puré rústico",
-    level: "Selecto",
-    price: 180,
-    image: "photo-dish-0.webp",
-    imageAlt: "Platillo del menú semanal de Kulinaria",
-    tag: "Menú semanal",
+    id: "pechuga-brasas",
+    name: "Pechuga a las Brasas",
+    grams: 350,
+    kcal: 420,
+    protein: 44,
+    carbs: 18,
+    fats: 14,
+    diet: "al-fuego",
+    tier: "Selecto",
+    tierExtra: 0,
+    image: "/dishes/pechuga.jpg",
+    ingredients: ["Pechuga de pollo al carbón", "Tomate cherry rostizado", "Pimientos asados", "Mix de hojas verdes"],
+    allergens: "Sin lácteos ni gluten añadido.",
   },
   {
-    id: "bowl-vegano",
-    name: "Bowl vegano de garbanzo y tahini",
-    level: "Exclusivo",
-    price: 250,
-    image: "photo-dish-6.webp",
-    imageAlt: "Bowl del menú semanal de Kulinaria",
-    tag: "Plant based",
+    id: "salmon-limon",
+    name: "Salmón al Limón",
+    grams: 340,
+    kcal: 490,
+    protein: 39,
+    carbs: 12,
+    fats: 28,
+    diet: "al-fuego",
+    tier: "Selecto",
+    tierExtra: 0,
+    image: "/dishes/salmon.jpg",
+    ingredients: ["Filete de salmón sellado", "Glaseado cítrico de limón y eneldo", "Espárragos a la parrilla"],
+    allergens: "Contiene pescado.",
   },
   {
-    id: "chiles-nogada",
-    name: "Chiles en nogada de temporada",
-    level: "Signature",
-    price: 320,
-    image: "photo-dish-6.webp",
-    imageAlt: "Platillo de temporada de Kulinaria",
-    tag: "Edición de temporada",
+    id: "filete-carbon",
+    name: "Filete al Carbón",
+    grams: 380,
+    kcal: 510,
+    protein: 46,
+    carbs: 10,
+    fats: 30,
+    diet: "al-fuego",
+    tier: "Selecto",
+    tierExtra: 0,
+    image: "/dishes/filete.jpg",
+    ingredients: ["Corte de res a las brasas", "Mantequilla de romero", "Pimienta negra quebrada"],
+    allergens: "Trazas mínimas de lácteos.",
   },
   {
-    id: "pan-calabaza",
-    name: "Pan de calabaza con especias",
-    level: "Exclusivo",
-    price: 250,
-    image: "photo-dish-10.webp",
-    imageAlt: "Pan de calabaza de temporada",
-    tag: "Temporada",
+    id: "atun-sellado",
+    name: "Atún Sellado",
+    grams: 330,
+    kcal: 450,
+    protein: 42,
+    carbs: 14,
+    fats: 20,
+    diet: "al-fuego",
+    tier: "Selecto",
+    tierExtra: 0,
+    image: "/dishes/atun.jpg",
+    ingredients: ["Lomo de atún sellado en ajonjolí", "Rábano sandía", "Brotes frescos y reducción cítrica"],
+    allergens: "Contiene pescado y ajonjolí.",
   },
   {
-    id: "chilaquiles-pollo",
-    name: "Chilaquiles verdes con pollo",
-    level: "Selecto",
-    price: 180,
-    image: "photo-dish-3.webp",
-    imageAlt: "Chilaquiles del menú semanal de Kulinaria",
-    tag: "Menú semanal",
+    id: "medallones-res",
+    name: "Medallones de Res",
+    grams: 380,
+    kcal: 470,
+    protein: 43,
+    carbs: 22,
+    fats: 21,
+    diet: "al-fuego",
+    tier: "Selecto",
+    tierExtra: 0,
+    image: "/dishes/medallones.jpg",
+    ingredients: ["Medallones de filete de res", "Jus de hierbas", "Papas cambray rostizadas"],
+    allergens: "Sin gluten.",
+  },
+  {
+    id: "pollo-keto",
+    name: "Pollo & Pesto Keto",
+    grams: 340,
+    kcal: 460,
+    protein: 41,
+    carbs: 7,
+    fats: 29,
+    diet: "keto",
+    tier: "Selecto",
+    tierExtra: 0,
+    image: "/dishes/pechuga.jpg",
+    ingredients: ["Pechuga grill", "Aceite de oliva y albahaca", "Vegetales bajos en carbohidratos"],
+    allergens: "Puede contener frutos secos.",
+  },
+  {
+    id: "salmon-keto",
+    name: "Salmón Mantequilla Keto",
+    grams: 350,
+    kcal: 530,
+    protein: 38,
+    carbs: 5,
+    fats: 37,
+    diet: "keto",
+    tier: "Exclusivo",
+    tierExtra: 60,
+    image: "/dishes/salmon.jpg",
+    ingredients: ["Salmón sellado", "Espárragos al limón", "Mantequilla clarificada de hierbas"],
+    allergens: "Contiene pescado y lácteos.",
+  },
+  {
+    id: "ribeye-reserve",
+    name: "Ribeye Prime Carbón",
+    grams: 400,
+    kcal: 560,
+    protein: 48,
+    carbs: 6,
+    fats: 36,
+    diet: "keto",
+    tier: "Reserve",
+    tierExtra: 180,
+    image: "/dishes/filete.jpg",
+    ingredients: ["Ribeye corte prime", "Sal de mar y romero", "Aceite de ajo rostizado"],
+    allergens: "Libre de gluten y soya.",
+  },
+  {
+    id: "atun-gf",
+    name: "Atún Cítrico Sin Gluten",
+    grams: 330,
+    kcal: 430,
+    protein: 40,
+    carbs: 16,
+    fats: 18,
+    diet: "gluten-free",
+    tier: "Signature",
+    tierExtra: 120,
+    image: "/dishes/atun.jpg",
+    ingredients: ["Atún aleta amarilla", "Ensalada fresca de rábano", "Aderezo cítrico libre de gluten"],
+    allergens: "Contiene pescado.",
+  },
+  {
+    id: "bowl-veg",
+    name: "Bowl Proteico al Tahini",
+    grams: 370,
+    kcal: 440,
+    protein: 24,
+    carbs: 46,
+    fats: 18,
+    diet: "vegetariano",
+    tier: "Selecto",
+    tierExtra: 0,
+    image: "/dishes/veggie-bowl.jpg",
+    ingredients: ["Camote rostizado", "Portobello al grill", "Garbanzos especiados", "Aguacate y aderezo tahini"],
+    allergens: "Contiene ajonjolí (tahini).",
   },
 ];
 
-const formatPrice = (price: number) =>
-  new Intl.NumberFormat("es-MX", {
-    style: "currency",
-    currency: "MXN",
-    maximumFractionDigits: 0,
-  }).format(price);
-
-function Icon({
-  name,
-  className,
-}: {
-  name: "home" | "menu" | "week" | "account" | "arrow";
-  className?: string;
-}) {
-  const paths = {
-    home: (
-      <>
-        <path d="m3 10 9-7 9 7" />
-        <path d="M5 9v11h14V9M9 20v-6h6v6" />
-      </>
-    ),
-    menu: (
-      <>
-        <rect x="4" y="4" width="6" height="6" rx="1" />
-        <rect x="14" y="4" width="6" height="6" rx="1" />
-        <rect x="4" y="14" width="6" height="6" rx="1" />
-        <rect x="14" y="14" width="6" height="6" rx="1" />
-      </>
-    ),
-    week: (
-      <>
-        <rect x="3" y="5" width="18" height="16" rx="2" />
-        <path d="M7 3v4m10-4v4M3 10h18m-13 4h3m-3 3h7" />
-      </>
-    ),
-    account: (
-      <>
-        <circle cx="12" cy="8" r="4" />
-        <path d="M4 21a8 8 0 0 1 16 0" />
-      </>
-    ),
-    arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
-  };
-
-  return (
-    <svg
-      aria-hidden="true"
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.7"
-      viewBox="0 0 24 24"
-    >
-      {paths[name]}
-    </svg>
-  );
-}
+const initialDays: DayPlan[] = [
+  { id: "lunes", day: "Lunes", short: "Lun", unlocked: true, dishId: "pechuga-brasas", quantity: 1, side: null },
+  { id: "martes", day: "Martes", short: "Mar", unlocked: true, dishId: "salmon-limon", quantity: 1, side: null },
+  { id: "miercoles", day: "Miércoles", short: "Mié", unlocked: true, dishId: "filete-carbon", quantity: 1, side: null },
+  { id: "jueves", day: "Jueves", short: "Jue", unlocked: true, dishId: "atun-sellado", quantity: 1, side: null },
+  { id: "viernes", day: "Viernes", short: "Vie", unlocked: true, dishId: "medallones-res", quantity: 1, side: null },
+  { id: "sabado", day: "Sábado", short: "Sáb", unlocked: false, dishId: "pechuga-brasas", quantity: 1, side: null },
+  { id: "domingo", day: "Domingo", short: "Dom", unlocked: false, dishId: "salmon-limon", quantity: 1, side: null },
+];
 
 export default function MealWeekPrototype({ email }: { email: string }) {
-  const [activeCategory, setActiveCategory] = useState("Todos");
-  const [selectedMeals, setSelectedMeals] = useState([
-    "pollo-hierbas",
-    "bowl-vegano",
-    "chiles-nogada",
-  ]);
-  const selectedCount = selectedMeals.length;
-  const visibleMeals =
-    activeCategory === "Todos"
-      ? meals
-      : meals.filter((meal) => meal.level === activeCategory);
+  const [activeDiet, setActiveDiet] = useState<DietId>("al-fuego");
+  const [activeTier, setActiveTier] = useState<"Todos" | TierId>("Selecto");
+  const [days, setDays] = useState<DayPlan[]>(initialDays);
+  const [focusedDayId, setFocusedDayId] = useState<string>("lunes");
+  const [inspectedDish, setInspectedDish] = useState<Dish | null>(null);
+  const [confirmOpen, setConfirmOpen] = useState(false);
+  const [confirmedState, setConfirmedState] = useState(false);
 
-  function toggleMeal(mealId: string) {
-    setSelectedMeals((current) => {
-      if (current.includes(mealId)) {
-        return current.filter((id) => id !== mealId);
-      }
+  const dayCardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const catalogRef = useRef<HTMLElement | null>(null);
 
-      if (current.length >= 5) {
-        return current;
-      }
+  const dishById = useMemo(
+    () => new Map(dishes.map((dish) => [dish.id, dish])),
+    [],
+  );
 
-      return [...current, mealId];
+  const activeDietMeta =
+    dietGroups.find((group) => group.id === activeDiet) ?? dietGroups[0];
+
+  const dietDishes = useMemo(() => {
+    const matching = dishes.filter((dish) => dish.diet === activeDiet);
+    return matching.length > 0 ? matching : dishes;
+  }, [activeDiet]);
+
+  const catalogDishes = useMemo(() => {
+    const base = dishes.filter((dish) =>
+      activeDiet === "al-fuego" ? true : dish.diet === activeDiet || dish.tier === activeTier,
+    );
+    if (activeTier === "Todos") {
+      return base;
+    }
+    const filtered = base.filter((dish) => dish.tier === activeTier);
+    return filtered.length > 0 ? filtered : dishes.slice(0, 5);
+  }, [activeDiet, activeTier]);
+
+  const activeDays = useMemo(
+    () => days.filter((day) => day.unlocked && day.quantity > 0),
+    [days],
+  );
+
+  const totalConsumptions = useMemo(
+    () => activeDays.reduce((sum, day) => sum + day.quantity, 0),
+    [activeDays],
+  );
+
+  function selectDay(dayId: string) {
+    setFocusedDayId(dayId);
+    dayCardRefs.current[dayId]?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
     });
+  }
+
+  function swapDayDish(dayId: string) {
+    setConfirmedState(false);
+    setDays((current) =>
+      current.map((day) => {
+        if (day.id !== dayId) return day;
+        const pool = dietDishes;
+        const currentIndex = pool.findIndex((item) => item.id === day.dishId);
+        const nextDish = pool[(currentIndex + 1) % pool.length];
+        return { ...day, dishId: nextDish.id };
+      }),
+    );
+  }
+
+  function updateQuantity(dayId: string, delta: number) {
+    setConfirmedState(false);
+    setDays((current) =>
+      current.map((day) => {
+        if (day.id !== dayId) return day;
+        const nextQty = Math.min(4, Math.max(1, day.quantity + delta));
+        return { ...day, quantity: nextQty };
+      }),
+    );
+  }
+
+  function cycleSide(dayId: string) {
+    setConfirmedState(false);
+    setDays((current) =>
+      current.map((day) => {
+        if (day.id !== dayId) return day;
+        if (!day.side) {
+          return { ...day, side: sideOptions[0] };
+        }
+        const index = sideOptions.indexOf(day.side);
+        const nextSide = index + 1 < sideOptions.length ? sideOptions[index + 1] : null;
+        return { ...day, side: nextSide };
+      }),
+    );
+  }
+
+  function unlockWeekendDay(dayId: string) {
+    setConfirmedState(false);
+    setFocusedDayId(dayId);
+    const defaultDish = dietDishes[0] ?? dishes[0];
+    setDays((current) =>
+      current.map((day) =>
+        day.id === dayId
+          ? { ...day, unlocked: true, quantity: 1, dishId: defaultDish.id }
+          : day,
+      ),
+    );
+  }
+
+  function assignDishToFocusedDay(dishId: string) {
+    setConfirmedState(false);
+    setDays((current) =>
+      current.map((day) =>
+        day.id === focusedDayId ? { ...day, unlocked: true, dishId } : day,
+      ),
+    );
+  }
+
+  function focusCatalogForDay(dayId: string) {
+    setFocusedDayId(dayId);
+    catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
   return (
@@ -150,23 +347,25 @@ export default function MealWeekPrototype({ email }: { email: string }) {
       </a>
 
       <header className={styles.header}>
-        <Link aria-label="Kulinaria, inicio" className={styles.brand} href="/">
+        <Link aria-label="Kulinaria, volver al inicio" className={styles.brand} href="/">
           <Image
-            alt="Kulinaria"
-            height={787}
+            alt=""
+            className={styles.brandEmblem}
+            height={756}
             priority
-            src="/logo.PNG"
-            width={1997}
+            src="/logo-oficial.png"
+            width={720}
           />
+          <span className={styles.brandText}>
+            <strong>Kulinaria</strong>
+            <small>Arte del fuego</small>
+          </span>
         </Link>
-        <span className={styles.prototypeLabel}>Prototipo</span>
-        <nav aria-label="Navegación principal" className={styles.desktopNav}>
+
+        <nav aria-label="Navegación de plataforma" className={styles.desktopNav}>
           <Link className={styles.navItem} href="/">
             Inicio
           </Link>
-          <a className={styles.navItem} href="#menu">
-            Menú
-          </a>
           <a
             aria-current="page"
             className={`${styles.navItem} ${styles.navItemActive}`}
@@ -174,223 +373,472 @@ export default function MealWeekPrototype({ email }: { email: string }) {
           >
             Mi semana
           </a>
+          <a className={styles.navItem} href="#catalogo">
+            Menú
+          </a>
+          <Link className={styles.navItem} href="/#programas">
+            Programas
+          </Link>
+          <Link className={styles.navItem} href="/#alianzas">
+            Alianzas
+          </Link>
         </nav>
-        <form action={signOutAction}>
+
+        <div className={styles.headerActions}>
           <button
-            aria-label={`Cerrar sesión${email ? ` de ${email}` : ""}`}
-            className={styles.profileButton}
-            title="Cerrar sesión"
-            type="submit"
+            className={styles.blockPill}
+            onClick={() => setConfirmOpen(true)}
+            type="button"
           >
-            <span aria-hidden="true">
-              {email ? email.charAt(0).toUpperCase() : "K"}
-            </span>
+            Mi bloque · {totalConsumptions}
           </button>
-        </form>
+
+          <form action={signOutAction}>
+            <button
+              aria-label={`Cerrar sesión${email ? ` de ${email}` : ""}`}
+              className={styles.profileButton}
+              title={`Cerrar sesión${email ? ` (${email})` : ""}`}
+              type="submit"
+            >
+              <span aria-hidden="true">
+                {email ? email.charAt(0).toUpperCase() : "K"}
+              </span>
+            </button>
+          </form>
+        </div>
       </header>
 
-      <div className={styles.prototypeNotice} role="note">
-        Vista de prueba: los cambios no se guardan y no hay conexión con pagos.
-      </div>
-
-      <main className={styles.content} id="contenido">
-        <section aria-labelledby="page-title" className={styles.intro} id="semana">
-          <p className={styles.eyebrow}>Lunes 14 — viernes 18 de diciembre</p>
-          <h1 id="page-title">Tu semana</h1>
-          <p className={styles.introCopy}>
-            Elige tus platillos para la próxima entrega.
-          </p>
-        </section>
-
-        <section aria-label="Estado de tu selección" className={styles.weekCard}>
-          <div className={styles.weekCardHeader}>
-            <div>
-              <span className={styles.cardEyebrow}>Plan de 4 semanas</span>
-              <h2>Selección abierta</h2>
-            </div>
-            <span className={styles.openBadge}>
-              <span aria-hidden="true" />
-              Abierta
-            </span>
-          </div>
-
-          <p className={styles.cutoff}>
-            Confirma antes del <strong>sábado 12 · 10:00 AM</strong>
-          </p>
-
+      <main className={styles.main} id="contenido">
+        <section aria-label="Selección de dieta y corte" className={styles.topControls}>
           <div
-            aria-label={`${selectedCount} de 5 comidas seleccionadas`}
-            className={styles.progress}
-            role="img"
+            aria-label="Grupos de dieta"
+            className={styles.dietPills}
+            role="tablist"
           >
-            {Array.from({ length: 5 }, (_, index) => (
-              <span
-                className={
-                  index < selectedCount
-                    ? `${styles.progressSegment} ${styles.progressSegmentActive}`
-                    : styles.progressSegment
-                }
-                key={index}
-              />
-            ))}
-          </div>
-
-          <div className={styles.weekCardFooter}>
-            <span>{selectedCount} de 5 comidas</span>
-            <span>20 comidas en tu ciclo</span>
-          </div>
-        </section>
-
-        <section aria-labelledby="menu-title" className={styles.menuSection} id="menu">
-          <div className={styles.sectionHeading}>
-            <div>
-              <p className={styles.cardEyebrow}>Menú semanal</p>
-              <h2 id="menu-title">Elige tus platillos</h2>
-            </div>
-            <span className={styles.mealCount}>{selectedCount}/5</span>
-          </div>
-
-          <div aria-label="Filtrar por nivel" className={styles.filters}>
-            {categories.map((category) => (
+            {dietGroups.map((group) => (
               <button
-                aria-pressed={activeCategory === category}
-                className={
-                  activeCategory === category
-                    ? `${styles.filter} ${styles.filterActive}`
-                    : styles.filter
-                }
-                key={category}
-                onClick={() => setActiveCategory(category)}
+                aria-selected={activeDiet === group.id}
+                className={`${styles.dietPill}${
+                  activeDiet === group.id ? ` ${styles.dietPillActive}` : ""
+                }`}
+                key={group.id}
+                onClick={() => setActiveDiet(group.id)}
+                role="tab"
                 type="button"
               >
-                {category}
+                {group.label}
               </button>
             ))}
           </div>
 
-          <div className={styles.mealList}>
-            {visibleMeals.map((meal) => {
-              const isSelected = selectedMeals.includes(meal.id);
-              const isFull = selectedCount >= 5 && !isSelected;
+          <div className={styles.cutoffBanner}>
+            <p className={styles.cutoffPill}>
+              <span aria-hidden="true">◷</span>
+              Cierra: <strong>Sáb 10:00 AM</strong> · Auto-selección activa si no confirmas
+            </p>
+            <p className={styles.cutoffNote}>
+              Mezcla grupos libremente: cambia de dieta arriba sin perder tus días elegidos.
+            </p>
+          </div>
+        </section>
 
-              return (
-                <article className={styles.mealCard} key={meal.id}>
-                  <div className={styles.mealImage}>
-                    <Image
-                      alt={meal.imageAlt}
-                      className={styles.mealPhoto}
-                      fill
-                      sizes="(max-width: 699px) 100vw, (max-width: 959px) 50vw, (max-width: 1279px) 34vw, 25vw"
-                      src={`https://kulinariamx.com/cdn/shop/t/10/assets/${meal.image}`}
-                    />
-                    <span className={styles.mealTag}>{meal.tag}</span>
-                  </div>
+        <section aria-labelledby="semana-title" className={styles.weekSection} id="semana">
+          <div className={styles.sectionHeader}>
+            <p className={styles.sectionHeading}>
+              <span aria-hidden="true" className={styles.accentRule} />
+              <span id="semana-title">
+                Tu semana <strong>recomendada</strong>
+              </span>
+            </p>
 
-                  <div className={styles.mealBody}>
-                    <div className={styles.mealInfo}>
-                      <span className={styles.mealLevel}>{meal.level}</span>
-                      <h3>{meal.name}</h3>
-                      <p>{formatPrice(meal.price)} por comida</p>
-                    </div>
+            <div aria-label="Saltar a un día" className={styles.dayJumpBar}>
+              {days.map((day) => (
+                <button
+                  className={`${styles.dayJumpPill}${
+                    focusedDayId === day.id ? ` ${styles.dayJumpPillActive}` : ""
+                  }`}
+                  key={day.id}
+                  onClick={() => selectDay(day.id)}
+                  type="button"
+                >
+                  {day.short}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.weekGrid}>
+            {days.map((day, index) => {
+              const dish = dishById.get(day.dishId) ?? dishes[0];
+              const isFocused = focusedDayId === day.id;
+
+              if (!day.unlocked) {
+                return (
+                  <article
+                    className={`${styles.dayCard} ${styles.dayCardLocked}`}
+                    key={day.id}
+                    ref={(el) => {
+                      dayCardRefs.current[day.id] = el;
+                    }}
+                  >
                     <button
-                      aria-pressed={isSelected}
-                      className={
-                        isSelected
-                          ? `${styles.mealAction} ${styles.mealActionSelected}`
-                          : styles.mealAction
-                      }
-                      disabled={isFull}
-                      onClick={() => toggleMeal(meal.id)}
+                      className={styles.unlockArea}
+                      onClick={() => unlockWeekendDay(day.id)}
                       type="button"
                     >
-                      {isSelected ? "Elegido" : isFull ? "Completo" : "Agregar"}
+                      <span aria-hidden="true" className={styles.lockIcon}>
+                        <svg
+                          fill="none"
+                          stroke="currentColor"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          strokeWidth="1.9"
+                          viewBox="0 0 24 24"
+                        >
+                          <rect x="5" y="11" width="14" height="10" rx="2" />
+                          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                        </svg>
+                      </span>
+                      <strong>+ Activar {day.day}</strong>
+                      <span>Toca para despertar</span>
+                    </button>
+                  </article>
+                );
+              }
+
+              return (
+                <article
+                  className={`${styles.dayCard}${
+                    isFocused ? ` ${styles.dayCardFocused}` : ""
+                  }`}
+                  key={day.id}
+                  onClick={() => setFocusedDayId(day.id)}
+                  ref={(el) => {
+                    dayCardRefs.current[day.id] = el;
+                  }}
+                >
+                  {index === 0 && (
+                    <span className={styles.dayDietBadge}>
+                      {activeDietMeta.badge}
+                    </span>
+                  )}
+
+                  <div className={styles.dayCardTop}>
+                    <h3>{day.day}</h3>
+                    <button
+                      aria-label={`Cambiar platillo de ${day.day}`}
+                      className={styles.swapButton}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        swapDayDish(day.id);
+                      }}
+                      title="Cambiar platillo"
+                      type="button"
+                    >
+                      ⇄
                     </button>
                   </div>
 
-                  <details className={styles.mealDetails}>
-                    <summary>Ver información del platillo</summary>
-                    <p>
-                      En el producto final se mostrarán ingredientes,
-                      alérgenos, trazas e información nutricional confirmados.
-                      Esta ficha de muestra no contiene datos alimentarios.
-                    </p>
-                  </details>
+                  <p className={styles.dayDishTitle}>{dish.name}</p>
+                  <p className={styles.dayDishMacros}>
+                    {dish.grams} g · {dish.kcal} kcal
+                  </p>
+
+                  <div className={styles.dayBadgeRow}>
+                    <span className={styles.tierTag}>{dish.tier}</span>
+                    <button
+                      className={styles.fichaButton}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setInspectedDish(dish);
+                      }}
+                      type="button"
+                    >
+                      Ficha
+                    </button>
+                  </div>
+
+                  <div className={styles.dayDishPhoto}>
+                    <Image
+                      alt={dish.name}
+                      fill
+                      sizes="160px"
+                      src={dish.image}
+                    />
+                  </div>
+
+                  <div className={styles.stepper}>
+                    <button
+                      aria-label={`Disminuir porciones de ${day.day}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        updateQuantity(day.id, -1);
+                      }}
+                      type="button"
+                    >
+                      −
+                    </button>
+                    <span>{day.quantity}</span>
+                    <button
+                      aria-label={`Aumentar porciones de ${day.day}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        updateQuantity(day.id, 1);
+                      }}
+                      type="button"
+                    >
+                      +
+                    </button>
+                  </div>
+
+                  <div className={styles.dayActions}>
+                    <button
+                      className={`${styles.sideButton}${
+                        day.side ? ` ${styles.sideButtonActive}` : ""
+                      }`}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        cycleSide(day.id);
+                      }}
+                      type="button"
+                    >
+                      {day.side ? day.side : "+ Elegir complemento"}
+                    </button>
+                    <button
+                      className={styles.addDishButton}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        focusCatalogForDay(day.id);
+                      }}
+                      type="button"
+                    >
+                      + Añadir platillo
+                    </button>
+                  </div>
                 </article>
               );
             })}
           </div>
-
-          {visibleMeals.length === 0 && (
-            <p className={styles.emptyState}>
-              No hay platillos en este nivel para esta semana.
-            </p>
-          )}
         </section>
 
         <section
-          aria-labelledby="summary-title"
-          className={styles.summarySection}
-          id="resumen"
+          aria-labelledby="catalogo-title"
+          className={styles.catalogSection}
+          id="catalogo"
+          ref={catalogRef}
         >
-          <p className={styles.cardEyebrow}>Antes de confirmar</p>
-          <h2 id="summary-title">Tu selección</h2>
-          <p className={styles.summaryCount}>{selectedCount} de 5 comidas elegidas</p>
-          {selectedCount > 0 ? (
-            <ul className={styles.summaryList}>
-              {meals
-                .filter((meal) => selectedMeals.includes(meal.id))
-                .map((meal) => (
-                  <li key={meal.id}>
-                    <span>{meal.name}</span>
-                    <span>{formatPrice(meal.price)}</span>
-                  </li>
-                ))}
-            </ul>
-          ) : (
-            <p className={styles.emptyState}>Aún no eliges platillos.</p>
-          )}
-          <p className={styles.summaryDisclaimer}>
-            Precios de referencia del sitio público. El total y las reglas del
-            plan deben confirmarse antes de habilitar una compra.
-          </p>
+          <div className={styles.catalogHeader}>
+            <p className={styles.sectionHeading}>
+              <span aria-hidden="true" className={styles.accentRule} />
+              <span id="catalogo-title">
+                Catálogo de grupo <strong>{activeDietMeta.badge}</strong>
+              </span>
+            </p>
+
+            <div className={styles.tierFilters} role="group" aria-label="Filtrar por categoría">
+              {tierFilters.map((tier) => (
+                <button
+                  aria-pressed={activeTier === tier.id}
+                  className={`${styles.tierPill}${
+                    activeTier === tier.id ? ` ${styles.tierPillActive}` : ""
+                  }`}
+                  key={tier.id}
+                  onClick={() => setActiveTier(tier.id)}
+                  type="button"
+                >
+                  {tier.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className={styles.catalogRow}>
+            <div className={styles.catalogGrid}>
+              {catalogDishes.slice(0, 5).map((dish) => {
+                const focusedDay = days.find((day) => day.id === focusedDayId);
+                const isAssigned = focusedDay?.dishId === dish.id;
+                return (
+                  <button
+                    className={`${styles.catalogCard}${
+                      isAssigned ? ` ${styles.catalogCardActive}` : ""
+                    }`}
+                    key={dish.id}
+                    onClick={() => assignDishToFocusedDay(dish.id)}
+                    title={`Asignar ${dish.name} a ${focusedDay?.day ?? "tu semana"}`}
+                    type="button"
+                  >
+                    <span className={styles.catalogImage}>
+                      <Image
+                        alt={dish.name}
+                        fill
+                        sizes="180px"
+                        src={dish.image}
+                      />
+                    </span>
+                    <span className={styles.catalogMeta}>
+                      <strong>{dish.name}</strong>
+                      <small>
+                        {dish.grams} g · {dish.kcal} kcal
+                      </small>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              className={styles.confirmButton}
+              onClick={() => setConfirmOpen(true)}
+              type="button"
+            >
+              <span>
+                Confirmar semana
+                <small>({totalConsumptions} consumos)</small>
+              </span>
+              <span aria-hidden="true" className={styles.confirmChevron}>
+                ›
+              </span>
+            </button>
+          </div>
         </section>
       </main>
 
-      <footer className={styles.bottomDock}>
-        <div aria-live="polite" className={styles.selectionBar}>
-          <div>
-            <strong>{selectedCount} de 5 comidas</strong>
-            <span>Importe final por confirmar</span>
-          </div>
-          <a className={styles.reviewButton} href="#resumen">
-            Revisar
-            <Icon className={styles.buttonArrow} name="arrow" />
-          </a>
-        </div>
-
-        <nav aria-label="Navegación de cliente" className={styles.bottomNav}>
-          <Link className={styles.navItem} href="/">
-            <Icon className={styles.navIcon} name="home" />
-            <span>Inicio</span>
-          </Link>
-          <a className={styles.navItem} href="#menu">
-            <Icon className={styles.navIcon} name="menu" />
-            <span>Menú</span>
-          </a>
-          <a
-            aria-current="page"
-            className={`${styles.navItem} ${styles.navItemActive}`}
-            href="#semana"
+      {inspectedDish && (
+        <div
+          aria-modal="true"
+          className={styles.modalBackdrop}
+          onClick={() => setInspectedDish(null)}
+          role="dialog"
+        >
+          <div
+            className={styles.modalSheet}
+            onClick={(event) => event.stopPropagation()}
           >
-            <Icon className={styles.navIcon} name="week" />
-            <span>Mi semana</span>
-          </a>
-          <Link className={styles.navItem} href="/#contacto">
-            <Icon className={styles.navIcon} name="account" />
-            <span>Cuenta</span>
-          </Link>
-        </nav>
-      </footer>
+            <div className={styles.modalHeader}>
+              <div>
+                <p className={styles.modalEyebrow}>
+                  {inspectedDish.tier} · {inspectedDish.grams} g
+                </p>
+                <h2>{inspectedDish.name}</h2>
+              </div>
+              <button
+                aria-label="Cerrar ficha"
+                className={styles.modalClose}
+                onClick={() => setInspectedDish(null)}
+                type="button"
+              >
+                ✕
+              </button>
+            </div>
+
+            <div className={styles.macroGrid}>
+              <div>
+                <strong>{inspectedDish.kcal}</strong>
+                <span>kcal</span>
+              </div>
+              <div>
+                <strong>{inspectedDish.protein} g</strong>
+                <span>Proteína</span>
+              </div>
+              <div>
+                <strong>{inspectedDish.carbs} g</strong>
+                <span>Carbos</span>
+              </div>
+              <div>
+                <strong>{inspectedDish.fats} g</strong>
+                <span>Grasas</span>
+              </div>
+            </div>
+
+            <div className={styles.modalSection}>
+              <h3>Ingredientes clave</h3>
+              <ul>
+                {inspectedDish.ingredients.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <p className={styles.modalAllergens}>
+              <strong>Alérgenos:</strong> {inspectedDish.allergens}
+            </p>
+
+            <button
+              className={styles.modalAction}
+              onClick={() => {
+                assignDishToFocusedDay(inspectedDish.id);
+                setInspectedDish(null);
+              }}
+              type="button"
+            >
+              Asignar a {days.find((day) => day.id === focusedDayId)?.day ?? "Lunes"}
+            </button>
+          </div>
+        </div>
+      )}
+
+      {confirmOpen && (
+        <div
+          aria-modal="true"
+          className={styles.modalBackdrop}
+          onClick={() => setConfirmOpen(false)}
+          role="dialog"
+        >
+          <div
+            className={styles.modalSheet}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div className={styles.modalHeader}>
+              <div>
+                <p className={styles.modalEyebrow}>Resumen de tu semana</p>
+                <h2>{totalConsumptions} consumos listos</h2>
+              </div>
+              <button
+                aria-label="Cerrar resumen"
+                className={styles.modalClose}
+                onClick={() => setConfirmOpen(false)}
+                type="button"
+              >
+                ✕
+              </button>
+            </div>
+
+            <ul className={styles.summaryList}>
+              {activeDays.map((day) => {
+                const dish = dishById.get(day.dishId) ?? dishes[0];
+                return (
+                  <li key={day.id}>
+                    <div>
+                      <strong>
+                        {day.day} · {dish.name}
+                      </strong>
+                      <span>
+                        {day.quantity}× porción
+                        {day.side ? ` + ${day.side}` : ""}
+                      </span>
+                    </div>
+                    <span className={styles.summaryTier}>{dish.tier}</span>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {confirmedState ? (
+              <p className={styles.confirmedBanner}>
+                Selección guardada en vista previa. Recibirás tu corte antes del sábado 10:00 AM.
+              </p>
+            ) : (
+              <button
+                className={styles.modalAction}
+                onClick={() => setConfirmedState(true)}
+                type="button"
+              >
+                Confirmar selección de semana
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
