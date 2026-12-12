@@ -1,6 +1,8 @@
 import Image from "next/image";
+import AllianceMap from "./alliance-map";
 import HeroCarousel from "./hero-carousel";
 import NutritionProgramsSlider from "./nutrition-programs-slider";
+import PartnerLogos from "./partner-logos";
 import VideoPreview from "./video-preview";
 import WelcomeIntro from "./welcome-intro";
 
@@ -112,6 +114,10 @@ export default function Home() {
         <VideoPreview />
 
         <NutritionProgramsSlider />
+
+        <AllianceMap />
+
+        <PartnerLogos />
 
         <section className="platform-section section-shell" id="plataforma">
           <div className="section-heading" id="como-funciona">
