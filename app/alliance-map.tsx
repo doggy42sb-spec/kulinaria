@@ -5,7 +5,11 @@ const mapPageUrl =
 
 export default function AllianceMap() {
   return (
-    <section aria-labelledby="alliance-map-title" className="alliance-map section-shell">
+    <section
+      aria-labelledby="alliance-map-title"
+      className="alliance-map section-shell"
+      id="alianzas"
+    >
       <div className="alliance-map__content">
         <p className="alliance-map__eyebrow">Gimnasios hermanos · Red estratégica</p>
         <h2 id="alliance-map-title">Alianzas que impulsan tu rendimiento.</h2>

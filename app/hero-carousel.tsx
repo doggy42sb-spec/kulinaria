@@ -26,10 +26,26 @@ type CommunityEvent = {
   image: string;
 };
 
+type TrainerCard = {
+  id: string;
+  name: string;
+  credential: string;
+  specialty: string;
+  location: string;
+  image: string;
+};
+
 type HeroSlide = {
   id: string;
   pillLabel: string;
-  layout: "full" | "split" | "expert" | "editorial" | "plans" | "ambassadors";
+  layout:
+    | "full"
+    | "split"
+    | "expert"
+    | "editorial"
+    | "plans"
+    | "ambassadors"
+    | "coaches";
   eyebrow?: string;
   titleLineOne: string;
   titleLineTwo: string;
@@ -38,6 +54,7 @@ type HeroSlide = {
   subheading?: string;
   highlights?: string[];
   events?: CommunityEvent[];
+  trainers?: TrainerCard[];
   eventsCta?: {
     title: string;
     description: string;
@@ -250,6 +267,77 @@ const slides: HeroSlide[] = [
       href: "/login?next=%2Fmi-semana",
     },
   },
+  {
+    id: "equipo-campeon",
+    pillLabel: "Coaches",
+    layout: "coaches",
+    eyebrow: "Equipo campeón Kulinaria",
+    titleLineOne: "Los mejores entrenadores",
+    titleLineTwo: "de tu ciudad.",
+    description:
+      "Al unirte a Kulinaria, obtienes acceso exclusivo para entrenar de forma personalizada con nuestros atletas campeones.",
+    subheading: "Palmarés de nuestro equipo",
+    highlights: [
+      "1x Campeón Mundial IFBB Elite Pro",
+      "2x Mr. México Absoluto",
+      "1x Campeón North American",
+      "1x Subcampeón Atlanta Pro",
+      "1x 3er Lugar Pittsburgh Pro",
+    ],
+    image: {
+      src: "/entrenadores-kulinaria.jpg",
+      alt: "Dos entrenadores campeones de Kulinaria dentro de un gimnasio moderno iluminado",
+    },
+    trainers: [
+      {
+        id: "carla",
+        name: "Carla.",
+        credential: "IFBB Elite Pro.",
+        specialty: "Especialista en recomposición corporal.",
+        location: "Club Lomas · 2.4 km",
+        image: "/trainers/carla.jpg",
+      },
+      {
+        id: "ramon",
+        name: "Ramón.",
+        credential: "Mr. México.",
+        specialty: "Preparación física de alto rendimiento.",
+        location: "La Vista · 3.5 km",
+        image: "/trainers/ramon.jpg",
+      },
+      {
+        id: "elena",
+        name: "Elena.",
+        credential: "Trainer cert.",
+        specialty: "Entrenamiento funcional y fuerza.",
+        location: "Cholula · 5.1 km",
+        image: "/trainers/elena.jpg",
+      },
+      {
+        id: "fernando",
+        name: "Fernando.",
+        credential: "Mr. México.",
+        specialty: "Hipertrofia y acondicionamiento.",
+        location: "Zavaleta · 4.2 km",
+        image: "/trainers/fernando.jpg",
+      },
+      {
+        id: "jaime",
+        name: "Jaime.",
+        credential: "IFBB Elite Pro.",
+        specialty: "Atleta de élite y asesoría integral.",
+        location: "Angelópolis · 1.8 km",
+        image: "/trainers/jaime.jpg",
+      },
+    ],
+    eventsCta: {
+      title: "Roster élite de entrenadores",
+      description:
+        "Explora a todos nuestros atletas y entrenadores certificados para elegir al ideal para tus metas.",
+      label: "Elegir a mi entrenador",
+      href: "/login?next=%2Fmi-semana",
+    },
+  },
 ];
 
 const howItWorksSteps = [
@@ -321,6 +409,8 @@ export default function HeroCarousel() {
   const [isPageVisible, setIsPageVisible] = useState(true);
   const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const pillRefs = useRef<(HTMLButtonElement | null)[]>([]);
+  const hasMountedRef = useRef(false);
   const activeSlide = slides[activeIndex];
   const layoutClassName =
     activeSlide.layout === "split"
@@ -333,7 +423,9 @@ export default function HeroCarousel() {
             ? " hero--carousel--plans"
             : activeSlide.layout === "ambassadors"
               ? " hero--carousel--ambassadors"
-              : "";
+              : activeSlide.layout === "coaches"
+                ? " hero--carousel--ambassadors hero--carousel--coaches"
+                : "";
   const isPaused = isHovered || isFocused || !isPageVisible;
 
   useEffect(() => {
@@ -375,6 +467,24 @@ export default function HeroCarousel() {
       window.clearInterval(intervalId);
     };
   }, [activeIndex, isPaused, prefersReducedMotion]);
+
+  useEffect(() => {
+    if (!hasMountedRef.current) {
+      hasMountedRef.current = true;
+      return;
+    }
+
+    const activePill = pillRefs.current[activeIndex];
+    if (!activePill) {
+      return;
+    }
+
+    activePill.scrollIntoView({
+      behavior: prefersReducedMotion ? "auto" : "smooth",
+      block: "nearest",
+      inline: "center",
+    });
+  }, [activeIndex, prefersReducedMotion]);
 
   function showSlide(index: number) {
     setActiveIndex((index + slides.length) % slides.length);
@@ -448,7 +558,13 @@ export default function HeroCarousel() {
     >
       {slides.length > 1 && (
         <div className="hero-carousel__stories">
-          <div aria-hidden="true" className="hero-carousel__progress">
+          <div
+            aria-hidden="true"
+            className="hero-carousel__progress"
+            style={{
+              gridTemplateColumns: `repeat(${slides.length}, minmax(0, 1fr))`,
+            }}
+          >
             {slides.map((slide, index) => (
               <span
                 className={`hero-carousel__progress-bar${
@@ -482,6 +598,9 @@ export default function HeroCarousel() {
                 }`}
                 key={slide.id}
                 onClick={() => showSlide(index)}
+                ref={(el) => {
+                  pillRefs.current[index] = el;
+                }}
                 role="tab"
                 type="button"
               >
@@ -637,7 +756,7 @@ export default function HeroCarousel() {
             </ol>
           </div>
         </div>
-      ) : activeSlide.layout === "ambassadors" ? (
+      ) : activeSlide.layout === "ambassadors" || activeSlide.layout === "coaches" ? (
         <div
           aria-live={isPaused || prefersReducedMotion ? "polite" : "off"}
           className="hero-ambassadors hero-carousel__slide"
@@ -669,14 +788,28 @@ export default function HeroCarousel() {
             )}
           </div>
 
-          {activeSlide.events && (
+          {(activeSlide.events || activeSlide.trainers) && (
             <div className="hero-ambassadors__events-bar">
               <div
-                aria-label="Próximas experiencias y eventos"
-                className="hero-ambassadors__events-grid"
+                aria-label={
+                  activeSlide.trainers
+                    ? "Roster de entrenadores"
+                    : "Próximas experiencias y eventos"
+                }
+                className={`hero-ambassadors__events-grid${
+                  activeSlide.trainers
+                    ? " hero-ambassadors__events-grid--coaches"
+                    : ""
+                }`}
               >
-                <div className="hero-ambassadors__events-track">
-                  {activeSlide.events.map((event) => (
+                <div
+                  className={`hero-ambassadors__events-track${
+                    activeSlide.trainers
+                      ? " hero-ambassadors__events-track--coaches"
+                      : ""
+                  }`}
+                >
+                  {activeSlide.events?.map((event) => (
                     <article className="hero-event-card" key={event.id}>
                       <div className="hero-event-card__thumb">
                         <Image
@@ -693,6 +826,31 @@ export default function HeroCarousel() {
                         </p>
                         <p>
                           <span>Fecha:</span> {event.date}
+                        </p>
+                      </div>
+                    </article>
+                  ))}
+
+                  {activeSlide.trainers?.map((trainer) => (
+                    <article className="hero-trainer-card" key={trainer.id}>
+                      <div className="hero-trainer-card__thumb">
+                        <Image
+                          alt={`${trainer.name} ${trainer.credential}`}
+                          fill
+                          sizes="160px"
+                          src={trainer.image}
+                        />
+                      </div>
+                      <div className="hero-trainer-card__info">
+                        <h3>
+                          {trainer.name}{" "}
+                          <span>{trainer.credential}</span>
+                        </h3>
+                        <p className="hero-trainer-card__specialty">
+                          {trainer.specialty}
+                        </p>
+                        <p className="hero-trainer-card__location">
+                          {trainer.location}
                         </p>
                       </div>
                     </article>

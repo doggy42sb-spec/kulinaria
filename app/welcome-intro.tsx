@@ -55,11 +55,11 @@ export default function WelcomeIntro() {
         <Image
           alt="Kulinaria, Arte del fuego"
           className="welcome-intro__logo"
-          height={787}
+          height={756}
           loading="eager"
-          sizes="(max-width: 700px) 86vw, 560px"
-          src="/logo.PNG"
-          width={1997}
+          sizes="(max-width: 700px) 54vw, 240px"
+          src="/logo-oficial.png"
+          width={720}
         />
         <p>Una experiencia que comienza en la cocina</p>
       </div>
