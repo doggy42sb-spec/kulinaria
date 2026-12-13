@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { signOutAction } from "../login/actions";
+import KfwCollection, { type KfwCartItem } from "./kfw-collection";
 import styles from "./meal-week.module.css";
 
 type DietId = "al-fuego" | "keto" | "gluten-free" | "vegetariano";
@@ -227,6 +228,7 @@ export default function MealWeekPrototype({ email }: { email: string }) {
   const [inspectedDish, setInspectedDish] = useState<Dish | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmedState, setConfirmedState] = useState(false);
+  const [kfwCart, setKfwCart] = useState<KfwCartItem[]>([]);
 
   const dayCardRefs = useRef<Record<string, HTMLElement | null>>({});
   const catalogRef = useRef<HTMLElement | null>(null);
@@ -340,6 +342,35 @@ export default function MealWeekPrototype({ email }: { email: string }) {
     catalogRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
   }
 
+  function addKfwItem(product: {
+    id: string;
+    name: string;
+    size: string;
+    price: number;
+  }) {
+    setConfirmedState(false);
+    setKfwCart((current) => {
+      const existing = current.find(
+        (item) => item.id === product.id && item.size === product.size,
+      );
+      if (existing) {
+        return current.map((item) =>
+          item.id === product.id && item.size === product.size
+            ? { ...item, quantity: item.quantity + 1 }
+            : item,
+        );
+      }
+      return [...current, { ...product, quantity: 1 }];
+    });
+  }
+
+  function removeKfwItem(id: string, size: string) {
+    setConfirmedState(false);
+    setKfwCart((current) =>
+      current.filter((item) => !(item.id === id && item.size === size)),
+    );
+  }
+
   return (
     <div className={styles.app}>
       <a className={styles.skipLink} href="#contenido">
@@ -375,6 +406,9 @@ export default function MealWeekPrototype({ email }: { email: string }) {
           </a>
           <a className={styles.navItem} href="#catalogo">
             Menú
+          </a>
+          <a className={styles.navItem} href="#kfw">
+            Tienda KFW
           </a>
           <Link className={styles.navItem} href="/#programas">
             Programas
@@ -701,6 +735,8 @@ export default function MealWeekPrototype({ email }: { email: string }) {
             </button>
           </div>
         </section>
+
+        <KfwCollection cart={kfwCart} onAddItem={addKfwItem} />
       </main>
 
       {inspectedDish && (
@@ -821,6 +857,27 @@ export default function MealWeekPrototype({ email }: { email: string }) {
                   </li>
                 );
               })}
+              {kfwCart.map((item) => (
+                <li key={`${item.id}-${item.size}`}>
+                  <div>
+                    <strong>
+                      KFW · {item.name}
+                    </strong>
+                    <span>
+                      {item.quantity}× ({item.size}) · $
+                      {(item.price * item.quantity).toLocaleString("es-MX")} MXN
+                    </span>
+                  </div>
+                  <button
+                    aria-label={`Quitar ${item.name}`}
+                    className={styles.summaryRemove}
+                    onClick={() => removeKfwItem(item.id, item.size)}
+                    type="button"
+                  >
+                    Quitar
+                  </button>
+                </li>
+              ))}
             </ul>
 
             {confirmedState ? (

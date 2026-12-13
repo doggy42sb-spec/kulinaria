@@ -821,6 +821,337 @@
   text-align: center;
 }
 
+.summaryRemove {
+  padding: 4px 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: transparent;
+  color: #f3ebd9;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.summaryRemove:hover {
+  border-color: var(--mw-orange);
+  color: var(--mw-orange-light);
+}
+
+/* ======================================================
+   COLECCIÓN OFICIAL KFW
+   ====================================================== */
+.kfwSection {
+  position: relative;
+  display: grid;
+  gap: 16px;
+  margin-top: 6px;
+  padding: 22px 20px 24px;
+  border-radius: 22px;
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  background:
+    linear-gradient(125deg, rgba(255, 255, 255, 0.92) 0%, rgba(247, 245, 242, 0.96) 65%, rgba(255, 240, 232, 0.9) 100%);
+  box-shadow: 0 12px 30px rgba(16, 16, 16, 0.05);
+  overflow: hidden;
+}
+
+.kfwSection::after {
+  content: "";
+  position: absolute;
+  top: -30%;
+  right: -40px;
+  width: 200px;
+  height: 160%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(248, 72, 0, 0.12) 48%,
+    rgba(248, 88, 0, 0.26) 52%,
+    transparent 62%
+  );
+  transform: rotate(22deg);
+  pointer-events: none;
+}
+
+.kfwHeader {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(24px, 1fr) auto minmax(24px, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.kfwRuleLeft,
+.kfwRuleRight {
+  display: block;
+  height: 1.5px;
+  width: 100%;
+  max-width: 240px;
+}
+
+.kfwRuleLeft {
+  justify-self: end;
+  background: linear-gradient(90deg, transparent 0%, rgba(248, 72, 0, 0.72) 100%);
+}
+
+.kfwRuleRight {
+  justify-self: start;
+  background: linear-gradient(270deg, transparent 0%, rgba(248, 72, 0, 0.72) 100%);
+}
+
+.kfwTitle {
+  margin: 0;
+  color: var(--mw-ink);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.26em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.kfwBagStatus {
+  position: relative;
+  z-index: 1;
+  margin: -6px auto 0;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(248, 72, 0, 0.1);
+  border: 1px solid rgba(248, 72, 0, 0.28);
+  color: #b53500;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.kfwGrid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kfwCard {
+  position: relative;
+  display: grid;
+  grid-template-columns: 44% 1fr;
+  align-items: stretch;
+  min-height: 164px;
+  padding: 0;
+  border: 1.5px solid rgba(255, 255, 255, 0.92);
+  border-radius: 18px;
+  background: linear-gradient(135deg, #dcd9d5 0%, #efedea 48%, #e4e1dc 100%);
+  color: var(--mw-ink);
+  text-align: left;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(16, 16, 16, 0.08);
+  transition: transform 170ms ease, border-color 170ms ease, box-shadow 170ms ease;
+}
+
+.kfwCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(248, 72, 0, 0.65);
+  box-shadow: 0 14px 28px rgba(16, 16, 16, 0.13);
+}
+
+.kfwCard:focus-visible {
+  outline: 2px solid var(--mw-orange);
+  outline-offset: 2px;
+}
+
+.kfwCardMedia {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 164px;
+  background: #141311;
+  overflow: hidden;
+}
+
+.kfwCardMedia::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 62%,
+    rgba(232, 229, 225, 0.55) 92%,
+    rgba(236, 234, 230, 0.95) 100%
+  );
+  pointer-events: none;
+}
+
+.kfwCardMedia img {
+  object-fit: cover;
+  transition: transform 280ms ease;
+}
+
+.kfwCard:hover .kfwCardMedia img {
+  transform: scale(1.04);
+}
+
+.kfwCardBody {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px 14px 16px 12px;
+}
+
+.kfwCardTitle {
+  display: block;
+  color: #111111;
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.kfwCardRule {
+  display: block;
+  width: 34px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--mw-orange);
+}
+
+.kfwCardDesc {
+  display: block;
+  color: #36332f;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.36;
+}
+
+.kfwCardCount {
+  align-self: flex-start;
+  margin-top: 2px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--mw-orange);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.kfwModalSheet {
+  width: min(100%, 520px);
+}
+
+.kfwModalSubtitle {
+  margin: -6px 0 0;
+  font-size: 12.5px;
+  color: #cfc4b0;
+}
+
+.kfwProductList {
+  display: grid;
+  gap: 12px;
+  max-height: 58dvh;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.kfwProductRow {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.kfwProductThumb {
+  position: relative;
+  width: 92px;
+  height: 116px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #0d0c0a;
+}
+
+.kfwProductThumb img {
+  object-fit: cover;
+  object-position: center 20%;
+}
+
+.kfwProductInfo {
+  display: grid;
+  align-content: center;
+  gap: 6px;
+}
+
+.kfwProductTag {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--mw-orange-light);
+}
+
+.kfwProductInfo h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.kfwProductPrice {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #f3ebd9;
+}
+
+.kfwSizeRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.kfwSizePill {
+  min-width: 34px;
+  height: 26px;
+  padding: 0 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: transparent;
+  color: #dfd5c3;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.kfwSizePillActive {
+  border-color: var(--mw-orange);
+  background: rgba(248, 72, 0, 0.2);
+  color: #ffffff;
+}
+
+.kfwAddButton {
+  justify-self: start;
+  margin-top: 4px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--mw-orange);
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.kfwAddButton:hover {
+  background: var(--mw-orange-light);
+}
+
 @media (min-width: 960px) {
   .desktopNav {
     display: flex;
@@ -873,6 +1204,10 @@
 
   .catalogRow {
     grid-template-columns: 1fr;
+  }
+
+  .kfwGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
@@ -951,5 +1286,52 @@
 
   .confirmButton {
     min-height: 56px;
+  }
+
+  .kfwSection {
+    padding: 16px 14px 18px;
+    border-radius: 18px;
+  }
+
+  .kfwHeader {
+    gap: 10px;
+  }
+
+  .kfwTitle {
+    font-size: 11px;
+    letter-spacing: 0.18em;
+  }
+
+  .kfwGrid {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: minmax(264px, 84vw);
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .kfwGrid::-webkit-scrollbar {
+    display: none;
+  }
+
+  .kfwCard {
+    scroll-snap-align: start;
+    min-height: 152px;
+  }
+
+  .kfwCardMedia {
+    min-height: 152px;
+  }
+
+  .kfwProductRow {
+    grid-template-columns: 78px 1fr;
+    gap: 10px;
+  }
+
+  .kfwProductThumb {
+    width: 78px;
+    height: 100px;
   }
 }
