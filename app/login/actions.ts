@@ -1,6 +1,7 @@
 "use server";
 
 import type { AuthError } from "@supabase/supabase-js";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import {
   getAuthCallbackUrl,
@@ -65,12 +66,13 @@ export async function passwordAuthAction(
       };
     }
 
+    const requestHeaders = await headers();
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
       options: {
         data: { full_name: fullName },
-        emailRedirectTo: getAuthCallbackUrl(nextPath),
+        emailRedirectTo: getAuthCallbackUrl(nextPath, requestHeaders),
       },
     });
 
@@ -113,11 +115,12 @@ export async function magicLinkAction(
     return { kind: "error", text: "Escribe un correo válido." };
   }
 
+  const requestHeaders = await headers();
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
-      emailRedirectTo: getAuthCallbackUrl(nextPath),
+      emailRedirectTo: getAuthCallbackUrl(nextPath, requestHeaders),
       shouldCreateUser: true,
     },
   });
@@ -138,10 +141,11 @@ export async function googleSignInAction(
 ): Promise<AuthActionState> {
   void previousState;
   const nextPath = getSafeRedirectPath(readField(formData, "next"));
+  const requestHeaders = await headers();
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider: "google",
-    options: { redirectTo: getAuthCallbackUrl(nextPath) },
+    options: { redirectTo: getAuthCallbackUrl(nextPath, requestHeaders) },
   });
 
   if (error) {
@@ -169,9 +173,10 @@ export async function resetPasswordAction(
     return { kind: "error", text: "Escribe un correo válido." };
   }
 
+  const requestHeaders = await headers();
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: getAuthCallbackUrl("/reset-password"),
+    redirectTo: getAuthCallbackUrl("/reset-password", requestHeaders),
   });
 
   if (error) {
