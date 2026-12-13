@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { useMemo, useRef, useState } from "react";
 import { signOutAction } from "../login/actions";
+import ComplementModal, { type ComplementOption } from "./complement-modal";
 import KfwCollection, { type KfwCartItem } from "./kfw-collection";
 import styles from "./meal-week.module.css";
 
@@ -34,6 +35,7 @@ type DayPlan = {
   dishId: string;
   quantity: number;
   side: string | null;
+  sideExtra: number;
 };
 
 const dietGroups: { id: DietId; label: string; shortLabel: string; badge: string }[] = [
@@ -44,17 +46,10 @@ const dietGroups: { id: DietId; label: string; shortLabel: string; badge: string
 ];
 
 const tierFilters: { id: "Todos" | TierId; label: string }[] = [
-  { id: "Selecto", label: "Selecto 6" },
+  { id: "Selecto", label: "Selecto" },
   { id: "Exclusivo", label: "Exclusivo (+$60)" },
   { id: "Signature", label: "Signature (+$120)" },
   { id: "Reserve", label: "Reserve (+$180)" },
-];
-
-const sideOptions = [
-  "Puré rústico de papa",
-  "Arroz al cilantro",
-  "Vegetales al grill",
-  "Quinoa con hierbas",
 ];
 
 const dishes: Dish[] = [
@@ -70,7 +65,12 @@ const dishes: Dish[] = [
     tier: "Selecto",
     tierExtra: 0,
     image: "/dishes/pechuga.jpg",
-    ingredients: ["Pechuga de pollo al carbón", "Tomate cherry rostizado", "Pimientos asados", "Mix de hojas verdes"],
+    ingredients: [
+      "Pechuga de pollo al carbón",
+      "Tomate cherry rostizado",
+      "Pimientos asados",
+      "Mix de hojas verdes",
+    ],
     allergens: "Sin lácteos ni gluten añadido.",
   },
   {
@@ -85,7 +85,11 @@ const dishes: Dish[] = [
     tier: "Selecto",
     tierExtra: 0,
     image: "/dishes/salmon.jpg",
-    ingredients: ["Filete de salmón sellado", "Glaseado cítrico de limón y eneldo", "Espárragos a la parrilla"],
+    ingredients: [
+      "Filete de salmón sellado",
+      "Glaseado cítrico de limón y eneldo",
+      "Espárragos a la parrilla",
+    ],
     allergens: "Contiene pescado.",
   },
   {
@@ -100,7 +104,11 @@ const dishes: Dish[] = [
     tier: "Selecto",
     tierExtra: 0,
     image: "/dishes/filete.jpg",
-    ingredients: ["Corte de res a las brasas", "Mantequilla de romero", "Pimienta negra quebrada"],
+    ingredients: [
+      "Corte de res a las brasas",
+      "Mantequilla de romero",
+      "Pimienta negra quebrada",
+    ],
     allergens: "Trazas mínimas de lácteos.",
   },
   {
@@ -115,7 +123,11 @@ const dishes: Dish[] = [
     tier: "Selecto",
     tierExtra: 0,
     image: "/dishes/atun.jpg",
-    ingredients: ["Lomo de atún sellado en ajonjolí", "Rábano sandía", "Brotes frescos y reducción cítrica"],
+    ingredients: [
+      "Lomo de atún sellado en ajonjolí",
+      "Rábano sandía",
+      "Brotes frescos y reducción cítrica",
+    ],
     allergens: "Contiene pescado y ajonjolí.",
   },
   {
@@ -130,7 +142,11 @@ const dishes: Dish[] = [
     tier: "Selecto",
     tierExtra: 0,
     image: "/dishes/medallones.jpg",
-    ingredients: ["Medallones de filete de res", "Jus de hierbas", "Papas cambray rostizadas"],
+    ingredients: [
+      "Medallones de filete de res",
+      "Jus de hierbas",
+      "Papas cambray rostizadas",
+    ],
     allergens: "Sin gluten.",
   },
   {
@@ -145,7 +161,11 @@ const dishes: Dish[] = [
     tier: "Selecto",
     tierExtra: 0,
     image: "/dishes/pechuga.jpg",
-    ingredients: ["Pechuga grill", "Aceite de oliva y albahaca", "Vegetales bajos en carbohidratos"],
+    ingredients: [
+      "Pechuga grill",
+      "Aceite de oliva y albahaca",
+      "Vegetales bajos en carbohidratos",
+    ],
     allergens: "Puede contener frutos secos.",
   },
   {
@@ -160,7 +180,11 @@ const dishes: Dish[] = [
     tier: "Exclusivo",
     tierExtra: 60,
     image: "/dishes/salmon.jpg",
-    ingredients: ["Salmón sellado", "Espárragos al limón", "Mantequilla clarificada de hierbas"],
+    ingredients: [
+      "Salmón sellado",
+      "Espárragos al limón",
+      "Mantequilla clarificada de hierbas",
+    ],
     allergens: "Contiene pescado y lácteos.",
   },
   {
@@ -175,7 +199,11 @@ const dishes: Dish[] = [
     tier: "Reserve",
     tierExtra: 180,
     image: "/dishes/filete.jpg",
-    ingredients: ["Ribeye corte prime", "Sal de mar y romero", "Aceite de ajo rostizado"],
+    ingredients: [
+      "Ribeye corte prime",
+      "Sal de mar y romero",
+      "Aceite de ajo rostizado",
+    ],
     allergens: "Libre de gluten y soya.",
   },
   {
@@ -190,7 +218,11 @@ const dishes: Dish[] = [
     tier: "Signature",
     tierExtra: 120,
     image: "/dishes/atun.jpg",
-    ingredients: ["Atún aleta amarilla", "Ensalada fresca de rábano", "Aderezo cítrico libre de gluten"],
+    ingredients: [
+      "Atún aleta amarilla",
+      "Ensalada fresca de rábano",
+      "Aderezo cítrico libre de gluten",
+    ],
     allergens: "Contiene pescado.",
   },
   {
@@ -205,19 +237,24 @@ const dishes: Dish[] = [
     tier: "Selecto",
     tierExtra: 0,
     image: "/dishes/veggie-bowl.jpg",
-    ingredients: ["Camote rostizado", "Portobello al grill", "Garbanzos especiados", "Aguacate y aderezo tahini"],
+    ingredients: [
+      "Camote rostizado",
+      "Portobello al grill",
+      "Garbanzos especiados",
+      "Aguacate y aderezo tahini",
+    ],
     allergens: "Contiene ajonjolí (tahini).",
   },
 ];
 
 const initialDays: DayPlan[] = [
-  { id: "lunes", day: "Lunes", short: "Lun", unlocked: true, dishId: "pechuga-brasas", quantity: 1, side: null },
-  { id: "martes", day: "Martes", short: "Mar", unlocked: true, dishId: "salmon-limon", quantity: 1, side: null },
-  { id: "miercoles", day: "Miércoles", short: "Mié", unlocked: true, dishId: "filete-carbon", quantity: 1, side: null },
-  { id: "jueves", day: "Jueves", short: "Jue", unlocked: true, dishId: "atun-sellado", quantity: 1, side: null },
-  { id: "viernes", day: "Viernes", short: "Vie", unlocked: true, dishId: "medallones-res", quantity: 1, side: null },
-  { id: "sabado", day: "Sábado", short: "Sáb", unlocked: false, dishId: "pechuga-brasas", quantity: 1, side: null },
-  { id: "domingo", day: "Domingo", short: "Dom", unlocked: false, dishId: "salmon-limon", quantity: 1, side: null },
+  { id: "lunes", day: "Lunes", short: "Lun", unlocked: true, dishId: "pechuga-brasas", quantity: 1, side: null, sideExtra: 0 },
+  { id: "martes", day: "Martes", short: "Mar", unlocked: true, dishId: "salmon-limon", quantity: 1, side: null, sideExtra: 0 },
+  { id: "miercoles", day: "Miércoles", short: "Mié", unlocked: true, dishId: "filete-carbon", quantity: 1, side: null, sideExtra: 0 },
+  { id: "jueves", day: "Jueves", short: "Jue", unlocked: true, dishId: "atun-sellado", quantity: 1, side: null, sideExtra: 0 },
+  { id: "viernes", day: "Viernes", short: "Vie", unlocked: true, dishId: "medallones-res", quantity: 1, side: null, sideExtra: 0 },
+  { id: "sabado", day: "Sábado", short: "Sáb", unlocked: false, dishId: "pechuga-brasas", quantity: 1, side: null, sideExtra: 0 },
+  { id: "domingo", day: "Domingo", short: "Dom", unlocked: false, dishId: "salmon-limon", quantity: 1, side: null, sideExtra: 0 },
 ];
 
 export default function MealWeekPrototype({ email }: { email: string }) {
@@ -226,6 +263,7 @@ export default function MealWeekPrototype({ email }: { email: string }) {
   const [days, setDays] = useState<DayPlan[]>(initialDays);
   const [focusedDayId, setFocusedDayId] = useState<string>("lunes");
   const [inspectedDish, setInspectedDish] = useState<Dish | null>(null);
+  const [complementDayId, setComplementDayId] = useState<string | null>(null);
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [confirmedState, setConfirmedState] = useState(false);
   const [kfwCart, setKfwCart] = useState<KfwCartItem[]>([]);
@@ -267,6 +305,11 @@ export default function MealWeekPrototype({ email }: { email: string }) {
     [activeDays],
   );
 
+  const complementDay = useMemo(
+    () => days.find((day) => day.id === complementDayId) ?? null,
+    [days, complementDayId],
+  );
+
   function selectDay(dayId: string) {
     setFocusedDayId(dayId);
     dayCardRefs.current[dayId]?.scrollIntoView({
@@ -300,19 +343,26 @@ export default function MealWeekPrototype({ email }: { email: string }) {
     );
   }
 
-  function cycleSide(dayId: string) {
+  function confirmComplementForDay(dayId: string, option: ComplementOption) {
     setConfirmedState(false);
     setDays((current) =>
-      current.map((day) => {
-        if (day.id !== dayId) return day;
-        if (!day.side) {
-          return { ...day, side: sideOptions[0] };
-        }
-        const index = sideOptions.indexOf(day.side);
-        const nextSide = index + 1 < sideOptions.length ? sideOptions[index + 1] : null;
-        return { ...day, side: nextSide };
-      }),
+      current.map((day) =>
+        day.id === dayId
+          ? { ...day, side: option.name, sideExtra: option.extraPrice }
+          : day,
+      ),
     );
+    setComplementDayId(null);
+  }
+
+  function clearComplementForDay(dayId: string) {
+    setConfirmedState(false);
+    setDays((current) =>
+      current.map((day) =>
+        day.id === dayId ? { ...day, side: null, sideExtra: 0 } : day,
+      ),
+    );
+    setComplementDayId(null);
   }
 
   function unlockWeekendDay(dayId: string) {
@@ -371,6 +421,8 @@ export default function MealWeekPrototype({ email }: { email: string }) {
     );
   }
 
+  const focusedDay = days.find((day) => day.id === focusedDayId) ?? days[0];
+
   return (
     <div className={styles.app}>
       <a className={styles.skipLink} href="#contenido">
@@ -424,7 +476,23 @@ export default function MealWeekPrototype({ email }: { email: string }) {
             onClick={() => setConfirmOpen(true)}
             type="button"
           >
-            Mi bloque · {totalConsumptions}
+            <svg
+              aria-hidden="true"
+              className={styles.blockPillIcon}
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+            >
+              <circle cx="12" cy="8" r="4" />
+              <path d="M5 20a7 7 0 0 1 14 0" />
+            </svg>
+            <span>Mi Bloque · {totalConsumptions}</span>
+            <span aria-hidden="true" className={styles.blockCaret}>
+              ▾
+            </span>
           </button>
 
           <form action={signOutAction}>
@@ -470,20 +538,17 @@ export default function MealWeekPrototype({ email }: { email: string }) {
               <span aria-hidden="true">◷</span>
               Cierra: <strong>Sáb 10:00 AM</strong> · Auto-selección activa si no confirmas
             </p>
-            <p className={styles.cutoffNote}>
-              Mezcla grupos libremente: cambia de dieta arriba sin perder tus días elegidos.
-            </p>
           </div>
         </section>
 
         <section aria-labelledby="semana-title" className={styles.weekSection} id="semana">
           <div className={styles.sectionHeader}>
-            <p className={styles.sectionHeading}>
+            <div className={styles.sectionTitleBlock}>
               <span aria-hidden="true" className={styles.accentRule} />
-              <span id="semana-title">
-                Tu semana <strong>recomendada</strong>
-              </span>
-            </p>
+              <h1 className={styles.sectionHeading} id="semana-title">
+                {activeDietMeta.label}
+              </h1>
+            </div>
 
             <div aria-label="Saltar a un día" className={styles.dayJumpBar}>
               {days.map((day) => (
@@ -502,7 +567,7 @@ export default function MealWeekPrototype({ email }: { email: string }) {
           </div>
 
           <div className={styles.weekGrid}>
-            {days.map((day, index) => {
+            {days.map((day) => {
               const dish = dishById.get(day.dishId) ?? dishes[0];
               const isFocused = focusedDayId === day.id;
 
@@ -515,6 +580,23 @@ export default function MealWeekPrototype({ email }: { email: string }) {
                       dayCardRefs.current[day.id] = el;
                     }}
                   >
+                    <div className={styles.lockedHeader}>
+                      <svg
+                        aria-hidden="true"
+                        className={styles.lockedDayIcon}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="1.8"
+                        viewBox="0 0 24 24"
+                      >
+                        <rect height="16" rx="3" width="18" x="3" y="5" />
+                        <path d="M8 3v4M16 3v4M3 10h18" />
+                      </svg>
+                      <span>{day.day}</span>
+                    </div>
+
                     <button
                       className={styles.unlockArea}
                       onClick={() => unlockWeekendDay(day.id)}
@@ -522,15 +604,10 @@ export default function MealWeekPrototype({ email }: { email: string }) {
                     >
                       <span aria-hidden="true" className={styles.lockIcon}>
                         <svg
-                          fill="none"
-                          stroke="currentColor"
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          strokeWidth="1.9"
+                          fill="currentColor"
                           viewBox="0 0 24 24"
                         >
-                          <rect x="5" y="11" width="14" height="10" rx="2" />
-                          <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+                          <path d="M17 10h-1V7a4 4 0 0 0-8 0v3H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2Zm-7-3a2 2 0 1 1 4 0v3h-4V7Zm3 9.72V18a1 1 0 1 1-2 0v-1.28a1.75 1.75 0 1 1 2 0Z" />
                         </svg>
                       </span>
                       <strong>+ Activar {day.day}</strong>
@@ -551,14 +628,24 @@ export default function MealWeekPrototype({ email }: { email: string }) {
                     dayCardRefs.current[day.id] = el;
                   }}
                 >
-                  {index === 0 && (
-                    <span className={styles.dayDietBadge}>
-                      {activeDietMeta.badge}
-                    </span>
-                  )}
-
                   <div className={styles.dayCardTop}>
-                    <h3>{day.day}</h3>
+                    <div className={styles.dayTitleGroup}>
+                      <svg
+                        aria-hidden="true"
+                        className={styles.sunIcon}
+                        fill="none"
+                        stroke="currentColor"
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth="2"
+                        viewBox="0 0 24 24"
+                      >
+                        <circle cx="12" cy="12" fill="currentColor" r="4" />
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                      </svg>
+                      <h3>{day.day}</h3>
+                    </div>
+
                     <button
                       aria-label={`Cambiar platillo de ${day.day}`}
                       className={styles.swapButton}
@@ -566,29 +653,10 @@ export default function MealWeekPrototype({ email }: { email: string }) {
                         event.stopPropagation();
                         swapDayDish(day.id);
                       }}
-                      title="Cambiar platillo"
+                      title="Rotar platillo"
                       type="button"
                     >
                       ⇄
-                    </button>
-                  </div>
-
-                  <p className={styles.dayDishTitle}>{dish.name}</p>
-                  <p className={styles.dayDishMacros}>
-                    {dish.grams} g · {dish.kcal} kcal
-                  </p>
-
-                  <div className={styles.dayBadgeRow}>
-                    <span className={styles.tierTag}>{dish.tier}</span>
-                    <button
-                      className={styles.fichaButton}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        setInspectedDish(dish);
-                      }}
-                      type="button"
-                    >
-                      Ficha
                     </button>
                   </div>
 
@@ -596,48 +664,65 @@ export default function MealWeekPrototype({ email }: { email: string }) {
                     <Image
                       alt={dish.name}
                       fill
-                      sizes="160px"
+                      sizes="(max-width: 700px) 220px, 190px"
                       src={dish.image}
                     />
+                    <div
+                      className={styles.photoStepper}
+                      onClick={(event) => event.stopPropagation()}
+                    >
+                      <button
+                        aria-label={`Disminuir porciones de ${day.day}`}
+                        onClick={() => updateQuantity(day.id, -1)}
+                        type="button"
+                      >
+                        −
+                      </button>
+                      <span>{day.quantity}</span>
+                      <button
+                        aria-label={`Aumentar porciones de ${day.day}`}
+                        onClick={() => updateQuantity(day.id, 1)}
+                        type="button"
+                      >
+                        +
+                      </button>
+                    </div>
                   </div>
 
-                  <div className={styles.stepper}>
-                    <button
-                      aria-label={`Disminuir porciones de ${day.day}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        updateQuantity(day.id, -1);
-                      }}
-                      type="button"
-                    >
-                      −
-                    </button>
-                    <span>{day.quantity}</span>
-                    <button
-                      aria-label={`Aumentar porciones de ${day.day}`}
-                      onClick={(event) => {
-                        event.stopPropagation();
-                        updateQuantity(day.id, 1);
-                      }}
-                      type="button"
-                    >
-                      +
-                    </button>
+                  <div className={styles.dayDishMeta}>
+                    <p className={styles.dayDishTitle}>{dish.name}</p>
+                    <p className={styles.dayDishMacros}>
+                      {dish.grams} g · {dish.kcal} kcal
+                    </p>
                   </div>
 
                   <div className={styles.dayActions}>
+                    <button
+                      className={styles.detailButton}
+                      onClick={(event) => {
+                        event.stopPropagation();
+                        setInspectedDish(dish);
+                      }}
+                      type="button"
+                    >
+                      <span>Ver detalle</span>
+                      <span aria-hidden="true">›</span>
+                    </button>
+
                     <button
                       className={`${styles.sideButton}${
                         day.side ? ` ${styles.sideButtonActive}` : ""
                       }`}
                       onClick={(event) => {
                         event.stopPropagation();
-                        cycleSide(day.id);
+                        setFocusedDayId(day.id);
+                        setComplementDayId(day.id);
                       }}
                       type="button"
                     >
-                      {day.side ? day.side : "+ Elegir complemento"}
+                      {day.side ? `✓ ${day.side}` : "Elegir complemento"}
                     </button>
+
                     <button
                       className={styles.addDishButton}
                       onClick={(event) => {
@@ -646,7 +731,10 @@ export default function MealWeekPrototype({ email }: { email: string }) {
                       }}
                       type="button"
                     >
-                      + Añadir platillo
+                      <span aria-hidden="true" className={styles.addPlus}>
+                        +
+                      </span>
+                      Añadir platillo
                     </button>
                   </div>
                 </article>
@@ -662,14 +750,20 @@ export default function MealWeekPrototype({ email }: { email: string }) {
           ref={catalogRef}
         >
           <div className={styles.catalogHeader}>
-            <p className={styles.sectionHeading}>
-              <span aria-hidden="true" className={styles.accentRule} />
-              <span id="catalogo-title">
-                Catálogo de grupo <strong>{activeDietMeta.badge}</strong>
-              </span>
-            </p>
+            <div className={styles.catalogTitleBlock}>
+              <h2 className={styles.catalogHeading} id="catalogo-title">
+                Catálogo
+              </h2>
+              <p className={styles.catalogSubtitle}>
+                Elige de nuestro menú · asignando a <strong>{focusedDay.day}</strong>
+              </p>
+            </div>
 
-            <div className={styles.tierFilters} role="group" aria-label="Filtrar por categoría">
+            <div
+              aria-label="Filtrar por categoría"
+              className={styles.tierFilters}
+              role="group"
+            >
               {tierFilters.map((tier) => (
                 <button
                   aria-pressed={activeTier === tier.id}
@@ -689,33 +783,55 @@ export default function MealWeekPrototype({ email }: { email: string }) {
           <div className={styles.catalogRow}>
             <div className={styles.catalogGrid}>
               {catalogDishes.slice(0, 5).map((dish) => {
-                const focusedDay = days.find((day) => day.id === focusedDayId);
-                const isAssigned = focusedDay?.dishId === dish.id;
+                const isAssigned = focusedDay.dishId === dish.id;
                 return (
-                  <button
+                  <article
                     className={`${styles.catalogCard}${
                       isAssigned ? ` ${styles.catalogCardActive}` : ""
                     }`}
                     key={dish.id}
-                    onClick={() => assignDishToFocusedDay(dish.id)}
-                    title={`Asignar ${dish.name} a ${focusedDay?.day ?? "tu semana"}`}
-                    type="button"
                   >
-                    <span className={styles.catalogImage}>
+                    <div className={styles.catalogImage}>
                       <Image
                         alt={dish.name}
                         fill
-                        sizes="180px"
+                        sizes="(max-width: 700px) 180px, 210px"
                         src={dish.image}
                       />
-                    </span>
-                    <span className={styles.catalogMeta}>
+                      {dish.tierExtra > 0 && (
+                        <span className={styles.catalogExtraBadge}>
+                          +${dish.tierExtra}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className={styles.catalogMeta}>
                       <strong>{dish.name}</strong>
                       <small>
                         {dish.grams} g · {dish.kcal} kcal
                       </small>
-                    </span>
-                  </button>
+                    </div>
+
+                    <div className={styles.catalogCardActions}>
+                      <button
+                        className={styles.detailButton}
+                        onClick={() => setInspectedDish(dish)}
+                        type="button"
+                      >
+                        <span>Ver detalle</span>
+                        <span aria-hidden="true">›</span>
+                      </button>
+                      <button
+                        className={`${styles.catalogAddBtn}${
+                          isAssigned ? ` ${styles.catalogAddBtnActive}` : ""
+                        }`}
+                        onClick={() => assignDishToFocusedDay(dish.id)}
+                        type="button"
+                      >
+                        {isAssigned ? "✓ En tu día" : "+ Añadir platillo"}
+                      </button>
+                    </div>
+                  </article>
                 );
               })}
             </div>
@@ -739,10 +855,21 @@ export default function MealWeekPrototype({ email }: { email: string }) {
         <KfwCollection cart={kfwCart} onAddItem={addKfwItem} />
       </main>
 
+      {complementDay && (
+        <ComplementModal
+          currentSide={complementDay.side}
+          dayName={complementDay.day}
+          dishName={(dishById.get(complementDay.dishId) ?? dishes[0]).name}
+          onClear={() => clearComplementForDay(complementDay.id)}
+          onClose={() => setComplementDayId(null)}
+          onConfirm={(option) => confirmComplementForDay(complementDay.id, option)}
+        />
+      )}
+
       {inspectedDish && (
         <div
           aria-modal="true"
-          className={styles.modalBackdrop}
+          className={styles.lightModalBackdrop}
           onClick={() => setInspectedDish(null)}
           role="dialog"
         >
@@ -765,6 +892,15 @@ export default function MealWeekPrototype({ email }: { email: string }) {
               >
                 ✕
               </button>
+            </div>
+
+            <div className={styles.modalHeroPhoto}>
+              <Image
+                alt={inspectedDish.name}
+                fill
+                sizes="420px"
+                src={inspectedDish.image}
+              />
             </div>
 
             <div className={styles.macroGrid}>
@@ -807,7 +943,7 @@ export default function MealWeekPrototype({ email }: { email: string }) {
               }}
               type="button"
             >
-              Asignar a {days.find((day) => day.id === focusedDayId)?.day ?? "Lunes"}
+              Asignar a {focusedDay.day}
             </button>
           </div>
         </div>
@@ -816,7 +952,7 @@ export default function MealWeekPrototype({ email }: { email: string }) {
       {confirmOpen && (
         <div
           aria-modal="true"
-          className={styles.modalBackdrop}
+          className={styles.lightModalBackdrop}
           onClick={() => setConfirmOpen(false)}
           role="dialog"
         >
@@ -860,9 +996,7 @@ export default function MealWeekPrototype({ email }: { email: string }) {
               {kfwCart.map((item) => (
                 <li key={`${item.id}-${item.size}`}>
                   <div>
-                    <strong>
-                      KFW · {item.name}
-                    </strong>
+                    <strong>KFW · {item.name}</strong>
                     <span>
                       {item.quantity}× ({item.size}) · $
                       {(item.price * item.quantity).toLocaleString("es-MX")} MXN
