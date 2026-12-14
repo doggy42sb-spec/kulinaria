@@ -36,7 +36,9 @@ async function LoginContent({ searchParams }: LoginPageProps) {
   const callbackError =
     params.error === "callback"
       ? "No pudimos completar el acceso. Inténtalo nuevamente."
-      : undefined;
+      : params.error === "disabled"
+        ? "Tu cuenta está desactivada. Contacta al equipo de Kulinaria."
+        : undefined;
 
   return <LoginForm callbackError={callbackError} nextPath={nextPath} />;
 }

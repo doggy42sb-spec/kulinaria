@@ -1,11 +1,11 @@
-import MealWeekPrototype from "./meal-week-prototype";
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { createSupabasePageClient } from "../../lib/supabase/server";
+import { isAdminRole, requireAuth } from "../../lib/auth/session";
+import { getActiveCatalogForMealWeek } from "../../lib/catalog/queries";
+import MealWeekPrototype from "./meal-week-prototype";
 
 export const metadata = {
   title: "Mi semana | Kulinaria",
-  description: "Prototipo móvil para revisar y elegir el menú semanal de Kulinaria.",
+  description: "Revisa y personaliza tu menú semanal de Kulinaria.",
 };
 
 export default function MealWeekPage() {
@@ -17,19 +17,16 @@ export default function MealWeekPage() {
 }
 
 async function AuthenticatedMealWeek() {
-  const supabase = await createSupabasePageClient();
-  const { data, error } = await supabase.auth.getClaims();
+  const user = await requireAuth("/mi-semana");
+  const catalog = await getActiveCatalogForMealWeek();
 
-  if (error && error.name !== "AuthSessionMissingError") {
-    throw error;
-  }
-
-  if (!data?.claims) {
-    redirect("/login?next=%2Fmi-semana");
-  }
-
-  const email =
-    typeof data.claims.email === "string" ? data.claims.email : "";
-
-  return <MealWeekPrototype email={email} />;
+  return (
+    <MealWeekPrototype
+      complements={catalog.complements}
+      dishes={catalog.dishes}
+      email={user.email}
+      isAdmin={isAdminRole(user.role)}
+      kfwCategories={catalog.kfwCategories}
+    />
+  );
 }

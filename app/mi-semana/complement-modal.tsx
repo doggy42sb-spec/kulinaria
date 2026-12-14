@@ -2,138 +2,48 @@
 
 import Image from "next/image";
 import { useState } from "react";
+import {
+  centsToMxnNumber,
+  COMPLEMENT_CATEGORY_OPTIONS,
+  type CatalogComplementDTO,
+  type ComplementCategoryValue,
+} from "../../lib/catalog/types";
 import styles from "./meal-week.module.css";
 
-export type ComplementCategoryId = "ensaladas" | "snacks-fit" | "postres-fit";
-
-export type ComplementOption = {
-  id: string;
-  category: ComplementCategoryId;
-  name: string;
-  grams: number;
-  kcal: number;
-  extraPrice: number;
-  description: string;
-  image: string;
-};
-
-const categories: { id: ComplementCategoryId; label: string }[] = [
-  { id: "ensaladas", label: "Ensaladas" },
-  { id: "snacks-fit", label: "Snacks Fit" },
-  { id: "postres-fit", label: "Postres Fit" },
-];
-
-export const complementOptions: ComplementOption[] = [
-  {
-    id: "ensalada-cesar",
-    category: "ensaladas",
-    name: "Ensalada César",
-    grams: 180,
-    kcal: 110,
-    extraPrice: 0,
-    description: "Lechuga romana fresca, parmesano en láminas y crutones integrales.",
-    image: "/sides/ensalada-cesar.jpg",
-  },
-  {
-    id: "ensalada-mediterranea",
-    category: "ensaladas",
-    name: "Ensalada Mediterránea",
-    grams: 180,
-    kcal: 120,
-    extraPrice: 0,
-    description: "Mix de lechugas, tomate cherry, queso feta y aceitunas.",
-    image: "/sides/ensalada-mediterranea.jpg",
-  },
-  {
-    id: "ensalada-frutas-yogur",
-    category: "ensaladas",
-    name: "Ensalada de Frutas y Yogur",
-    grams: 180,
-    kcal: 130,
-    extraPrice: 0,
-    description: "Yogur griego cremoso, frutos rojos frescos, coco tostado y menta.",
-    image: "/sides/frutas-yogur.jpg",
-  },
-  {
-    id: "bowl-quinoa-aguacate",
-    category: "snacks-fit",
-    name: "Bowl Quinoa & Aguacate",
-    grams: 160,
-    kcal: 190,
-    extraPrice: 0,
-    description: "Quinoa orgánica, camote rostizado, garbanzo crujiente y aguacate.",
-    image: "/dishes/veggie-bowl.jpg",
-  },
-  {
-    id: "verde-proteica",
-    category: "snacks-fit",
-    name: "Ensalada Verde Proteica",
-    grams: 170,
-    kcal: 140,
-    extraPrice: 0,
-    description: "Hojas verdes tiernas, tomate cherry rostizado y aderezo cítrico.",
-    image: "/sides/ensalada-mediterranea.jpg",
-  },
-  {
-    id: "cesar-crunch-fit",
-    category: "snacks-fit",
-    name: "César Crunch Fit",
-    grams: 150,
-    kcal: 135,
-    extraPrice: 25,
-    description: "Corazones de lechuga crujiente con lascas de parmesano curado.",
-    image: "/sides/ensalada-cesar.jpg",
-  },
-  {
-    id: "chia-frutos-rojos",
-    category: "postres-fit",
-    name: "Pudding de Chía & Berries",
-    grams: 150,
-    kcal: 160,
-    extraPrice: 0,
-    description: "Chía en bebida de almendra con frambuesas, moras azules y coco.",
-    image: "/sides/frutas-yogur.jpg",
-  },
-  {
-    id: "parfait-griego",
-    category: "postres-fit",
-    name: "Parfait Griego Fit",
-    grams: 165,
-    kcal: 175,
-    extraPrice: 35,
-    description: "Yogur griego alto en proteína con frutos rojos de temporada.",
-    image: "/sides/frutas-yogur.jpg",
-  },
-  {
-    id: "bowl-camote-canela",
-    category: "postres-fit",
-    name: "Bowl Dulce de Camote",
-    grams: 160,
-    kcal: 195,
-    extraPrice: 35,
-    description: "Camote horneado con toque de canela, semillas y frutos secos.",
-    image: "/dishes/veggie-bowl.jpg",
-  },
-];
-
-function getInitialSelection(currentSideName: string | null): {
-  category: ComplementCategoryId;
+function getInitialSelection(
+  options: CatalogComplementDTO[],
+  currentSideName: string | null,
+): {
+  category: ComplementCategoryValue;
   index: number;
 } {
   if (currentSideName) {
-    const matched = complementOptions.find((item) => item.name === currentSideName);
+    const matched = options.find((item) => item.name === currentSideName);
     if (matched) {
-      const catItems = complementOptions.filter(
+      const catItems = options.filter(
         (item) => item.category === matched.category,
       );
       const idx = catItems.findIndex((item) => item.id === matched.id);
       return { category: matched.category, index: idx >= 0 ? idx : 0 };
     }
   }
-  return { category: "ensaladas", index: 1 };
+
+  const firstCategoryWithItems =
+    COMPLEMENT_CATEGORY_OPTIONS.find((cat) =>
+      options.some((item) => item.category === cat.id),
+    )?.id ?? "ENSALADAS";
+
+  const catItems = options.filter(
+    (item) => item.category === firstCategoryWithItems,
+  );
+  return {
+    category: firstCategoryWithItems,
+    index: catItems.length >= 3 ? 1 : 0,
+  };
 }
 
 export default function ComplementModal({
+  options,
   dayName,
   dishName,
   currentSide,
@@ -141,30 +51,31 @@ export default function ComplementModal({
   onClear,
   onClose,
 }: {
+  options: CatalogComplementDTO[];
   dayName: string;
   dishName: string;
   currentSide: string | null;
-  onConfirm: (option: ComplementOption) => void;
+  onConfirm: (option: CatalogComplementDTO) => void;
   onClear: () => void;
   onClose: () => void;
 }) {
-  const initial = getInitialSelection(currentSide);
-  const [activeCategory, setActiveCategory] = useState<ComplementCategoryId>(
+  const initial = getInitialSelection(options, currentSide);
+  const [activeCategory, setActiveCategory] = useState<ComplementCategoryValue>(
     initial.category,
   );
   const [activeIndex, setActiveIndex] = useState<number>(initial.index);
 
-  const items = complementOptions.filter((item) => item.category === activeCategory);
+  const items = options.filter((item) => item.category === activeCategory);
   const safeIndex = Math.min(activeIndex, Math.max(0, items.length - 1));
   const featured = items[safeIndex] ?? items[0];
-  const prevIndex = (safeIndex - 1 + items.length) % items.length;
-  const nextIndex = (safeIndex + 1) % items.length;
+  const prevIndex = items.length > 0 ? (safeIndex - 1 + items.length) % items.length : 0;
+  const nextIndex = items.length > 0 ? (safeIndex + 1) % items.length : 0;
   const prevItem = items[prevIndex];
   const nextItem = items[nextIndex];
 
-  function handleCategoryChange(cat: ComplementCategoryId) {
+  function handleCategoryChange(cat: ComplementCategoryValue) {
     setActiveCategory(cat);
-    const catItems = complementOptions.filter((item) => item.category === cat);
+    const catItems = options.filter((item) => item.category === cat);
     setActiveIndex(catItems.length >= 3 ? 1 : 0);
   }
 
@@ -201,7 +112,7 @@ export default function ComplementModal({
           className={styles.complementTabs}
           role="tablist"
         >
-          {categories.map((category) => (
+          {COMPLEMENT_CATEGORY_OPTIONS.map((category) => (
             <button
               aria-selected={activeCategory === category.id}
               className={`${styles.complementTab}${
@@ -219,119 +130,132 @@ export default function ComplementModal({
           ))}
         </div>
 
-        <div className={styles.complementCarousel}>
-          {prevItem && items.length > 1 && (
-            <button
-              aria-label={`Seleccionar ${prevItem.name}`}
-              className={`${styles.complementSideCard} ${styles.complementSideLeft}`}
-              onClick={() => setActiveIndex(prevIndex)}
-              type="button"
-            >
-              <span className={styles.complementSideImg}>
-                <Image
-                  alt={prevItem.name}
-                  fill
-                  sizes="150px"
-                  src={prevItem.image}
+        {items.length === 0 ? (
+          <p style={{ textAlign: "center", padding: "32px 16px", opacity: 0.7 }}>
+            No hay complementos activos en esta categoría.
+          </p>
+        ) : (
+          <>
+            <div className={styles.complementCarousel}>
+              {prevItem && items.length > 1 && (
+                <button
+                  aria-label={`Seleccionar ${prevItem.name}`}
+                  className={`${styles.complementSideCard} ${styles.complementSideLeft}`}
+                  onClick={() => setActiveIndex(prevIndex)}
+                  type="button"
+                >
+                  <span className={styles.complementSideImg}>
+                    <Image
+                      alt={prevItem.name}
+                      fill
+                      sizes="150px"
+                      src={prevItem.imageUrl}
+                    />
+                    <span className={styles.priceBadge}>
+                      + ${centsToMxnNumber(prevItem.extraPriceCents)}
+                    </span>
+                  </span>
+                  <strong>{prevItem.name}</strong>
+                  <small>
+                    {prevItem.grams} g · {prevItem.kcal} kcal
+                  </small>
+                </button>
+              )}
+
+              {featured && (
+                <article className={styles.complementCenterCard}>
+                  <div className={styles.complementCenterImg}>
+                    <Image
+                      alt={featured.name}
+                      fill
+                      sizes="260px"
+                      src={featured.imageUrl}
+                    />
+                    <span className={styles.priceBadgeFeatured}>
+                      + ${centsToMxnNumber(featured.extraPriceCents)}
+                    </span>
+
+                    {items.length > 1 && (
+                      <>
+                        <button
+                          aria-label="Complemento anterior"
+                          className={`${styles.carouselArrow} ${styles.carouselArrowLeft}`}
+                          onClick={() => setActiveIndex(prevIndex)}
+                          type="button"
+                        >
+                          ‹
+                        </button>
+                        <button
+                          aria-label="Siguiente complemento"
+                          className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
+                          onClick={() => setActiveIndex(nextIndex)}
+                          type="button"
+                        >
+                          ›
+                        </button>
+                      </>
+                    )}
+                  </div>
+
+                  <div className={styles.complementCenterBody}>
+                    <h3>{featured.name}</h3>
+                    <p className={styles.complementCenterMacros}>
+                      {featured.grams} g · {featured.kcal} kcal
+                    </p>
+                    <p className={styles.complementCenterDesc}>
+                      {featured.description}
+                    </p>
+                  </div>
+                </article>
+              )}
+
+              {nextItem && items.length > 2 && (
+                <button
+                  aria-label={`Seleccionar ${nextItem.name}`}
+                  className={`${styles.complementSideCard} ${styles.complementSideRight}`}
+                  onClick={() => setActiveIndex(nextIndex)}
+                  type="button"
+                >
+                  <span className={styles.complementSideImg}>
+                    <Image
+                      alt={nextItem.name}
+                      fill
+                      sizes="150px"
+                      src={nextItem.imageUrl}
+                    />
+                    <span className={styles.priceBadge}>
+                      + ${centsToMxnNumber(nextItem.extraPriceCents)}
+                    </span>
+                  </span>
+                  <strong>{nextItem.name}</strong>
+                  <small>
+                    {nextItem.grams} g · {nextItem.kcal} kcal
+                  </small>
+                </button>
+              )}
+            </div>
+
+            <div aria-label="Opciones disponibles" className={styles.complementDots}>
+              {items.map((item, idx) => (
+                <button
+                  aria-label={`Ver ${item.name}`}
+                  aria-pressed={idx === safeIndex}
+                  className={`${styles.complementDot}${
+                    idx === safeIndex ? ` ${styles.complementDotActive}` : ""
+                  }`}
+                  key={item.id}
+                  onClick={() => setActiveIndex(idx)}
+                  type="button"
                 />
-                <span className={styles.priceBadge}>+ ${prevItem.extraPrice}</span>
-              </span>
-              <strong>{prevItem.name}</strong>
-              <small>
-                {prevItem.grams} g · {prevItem.kcal} kcal
-              </small>
-            </button>
-          )}
-
-          {featured && (
-            <article className={styles.complementCenterCard}>
-              <div className={styles.complementCenterImg}>
-                <Image
-                  alt={featured.name}
-                  fill
-                  sizes="260px"
-                  src={featured.image}
-                />
-                <span className={styles.priceBadgeFeatured}>
-                  + ${featured.extraPrice}
-                </span>
-
-                {items.length > 1 && (
-                  <>
-                    <button
-                      aria-label="Complemento anterior"
-                      className={`${styles.carouselArrow} ${styles.carouselArrowLeft}`}
-                      onClick={() => setActiveIndex(prevIndex)}
-                      type="button"
-                    >
-                      ‹
-                    </button>
-                    <button
-                      aria-label="Siguiente complemento"
-                      className={`${styles.carouselArrow} ${styles.carouselArrowRight}`}
-                      onClick={() => setActiveIndex(nextIndex)}
-                      type="button"
-                    >
-                      ›
-                    </button>
-                  </>
-                )}
-              </div>
-
-              <div className={styles.complementCenterBody}>
-                <h3>{featured.name}</h3>
-                <p className={styles.complementCenterMacros}>
-                  {featured.grams} g · {featured.kcal} kcal
-                </p>
-                <p className={styles.complementCenterDesc}>
-                  {featured.description}
-                </p>
-              </div>
-            </article>
-          )}
-
-          {nextItem && items.length > 2 && (
-            <button
-              aria-label={`Seleccionar ${nextItem.name}`}
-              className={`${styles.complementSideCard} ${styles.complementSideRight}`}
-              onClick={() => setActiveIndex(nextIndex)}
-              type="button"
-            >
-              <span className={styles.complementSideImg}>
-                <Image
-                  alt={nextItem.name}
-                  fill
-                  sizes="150px"
-                  src={nextItem.image}
-                />
-                <span className={styles.priceBadge}>+ ${nextItem.extraPrice}</span>
-              </span>
-              <strong>{nextItem.name}</strong>
-              <small>
-                {nextItem.grams} g · {nextItem.kcal} kcal
-              </small>
-            </button>
-          )}
-        </div>
-
-        <div aria-label="Opciones disponibles" className={styles.complementDots}>
-          {items.map((item, idx) => (
-            <button
-              aria-label={`Ver ${item.name}`}
-              aria-pressed={idx === safeIndex}
-              className={`${styles.complementDot}${
-                idx === safeIndex ? ` ${styles.complementDotActive}` : ""
-              }`}
-              key={item.id}
-              onClick={() => setActiveIndex(idx)}
-              type="button"
-            />
-          ))}
-        </div>
+              ))}
+            </div>
+          </>
+        )}
 
         <div className={styles.complementFooter}>
           <button
             className={styles.complementConfirmBtn}
+            disabled={!featured}
             onClick={() => {
               if (featured) {
                 onConfirm(featured);

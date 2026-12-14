@@ -11,6 +11,11 @@ const nextConfig: NextConfig = {
         hostname: "kulinariamx.com",
         pathname: "/cdn/shop/t/10/assets/**",
       },
+      {
+        protocol: "https",
+        hostname: "**.supabase.co",
+        pathname: "/storage/v1/object/public/**",
+      },
     ],
   },
   turbopack: {

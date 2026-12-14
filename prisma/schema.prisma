@@ -7,11 +7,152 @@ datasource db {
   provider = "postgresql"
 }
 
+enum UserRole {
+  CUSTOMER
+  ADMIN
+  SUPER_ADMIN
+
+  @@map("user_role")
+}
+
+enum DishTier {
+  SELECTO
+  EXCLUSIVO
+  SIGNATURE
+  RESERVE
+
+  @@map("dish_tier")
+}
+
+enum DietType {
+  AL_FUEGO
+  KETO
+  GLUTEN_FREE
+  VEGETARIANO
+
+  @@map("diet_type")
+}
+
+enum ComplementCategory {
+  ENSALADAS
+  SNACKS_FIT
+  POSTRES_FIT
+
+  @@map("complement_category")
+}
+
 model User {
   id        String   @id @db.Uuid
+  email     String   @unique @db.Text
   fullName  String?  @map("full_name") @db.Text
+  role      UserRole @default(CUSTOMER)
+  isActive  Boolean  @default(true) @map("is_active")
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   @@map("users")
+}
+
+model Dish {
+  id              String     @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug            String     @unique @db.Text
+  name            String     @db.Text
+  description     String?    @db.Text
+  tier            DishTier   @default(SELECTO)
+  extraPriceCents Int        @default(0) @map("extra_price_cents")
+  diets           DietType[]
+  grams           Int
+  kcal            Int
+  protein         Int
+  carbs           Int
+  fats            Int
+  ingredients     String[]   @default([]) @db.Text
+  allergens       String[]   @default([]) @db.Text
+  allergenNote    String?    @map("allergen_note") @db.Text
+  imageUrl        String     @map("image_url") @db.Text
+  isActive        Boolean    @default(true) @map("is_active")
+  sortOrder       Int        @default(0) @map("sort_order")
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([isActive, sortOrder])
+  @@map("dishes")
+}
+
+model Complement {
+  id              String             @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug            String             @unique @db.Text
+  category        ComplementCategory
+  name            String             @db.Text
+  description     String             @db.Text
+  grams           Int
+  kcal            Int
+  extraPriceCents Int                @default(0) @map("extra_price_cents")
+  allergens       String[]           @default([]) @db.Text
+  allergenNote    String?            @map("allergen_note") @db.Text
+  imageUrl        String             @map("image_url") @db.Text
+  isActive        Boolean            @default(true) @map("is_active")
+  sortOrder       Int                @default(0) @map("sort_order")
+  createdAt       DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([category, isActive, sortOrder])
+  @@map("complements")
+}
+
+model ProductCategory {
+  id            String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  slug          String    @unique @db.Text
+  titleTop      String    @map("title_top") @db.Text
+  titleBottom   String    @map("title_bottom") @db.Text
+  description   String    @db.Text
+  coverImageUrl String    @map("cover_image_url") @db.Text
+  imagePosition String    @default("center 20%") @map("image_position") @db.Text
+  sortOrder     Int       @default(0) @map("sort_order")
+  isActive      Boolean   @default(true) @map("is_active")
+  createdAt     DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  products      Product[]
+
+  @@index([isActive, sortOrder])
+  @@map("product_categories")
+}
+
+model Product {
+  id          String           @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  categoryId  String           @map("category_id") @db.Uuid
+  slug        String           @unique @db.Text
+  name        String           @db.Text
+  description String?          @db.Text
+  tag         String           @db.Text
+  priceCents  Int              @map("price_cents")
+  imageUrl    String           @map("image_url") @db.Text
+  isActive    Boolean          @default(true) @map("is_active")
+  sortOrder   Int              @default(0) @map("sort_order")
+  createdAt   DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  category    ProductCategory  @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  variants    ProductVariant[]
+
+  @@index([categoryId, isActive, sortOrder])
+  @@map("products")
+}
+
+model ProductVariant {
+  id                 String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  productId          String   @map("product_id") @db.Uuid
+  sku                String?  @unique @db.Text
+  size               String   @db.Text
+  color              String?  @db.Text
+  stock              Int      @default(0)
+  priceCentsOverride Int?     @map("price_cents_override")
+  isActive           Boolean  @default(true) @map("is_active")
+  sortOrder          Int      @default(0) @map("sort_order")
+  createdAt          DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt          DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  product            Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([productId, size])
+  @@index([productId, isActive, sortOrder])
+  @@map("product_variants")
 }

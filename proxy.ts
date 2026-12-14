@@ -39,5 +39,5 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/mi-semana/:path*"],
+  matcher: ["/mi-semana/:path*", "/admin/:path*", "/reset-password"],
 };
